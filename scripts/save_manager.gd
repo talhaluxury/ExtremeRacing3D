@@ -178,6 +178,15 @@ func career_submit(event: int, pos: int) -> Dictionary:
     return out
 
 
+## Simple player level: grows with race wins and passed career events.
+func player_level() -> int:
+    var lv := 1 + floori(float(races_won) / 3.0)
+    for i in CareerData.EVENTS.size():
+        if career_passed(i):
+            lv += 2
+    return lv
+
+
 # ---------------------------------------------------------------- rewards
 
 func _today() -> int:

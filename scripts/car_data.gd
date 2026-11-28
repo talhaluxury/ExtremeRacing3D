@@ -117,6 +117,22 @@ const CARS = [
 ]
 
 
+## Model file for a car: its "glb" path, else assets/cars/<id>/scene.gltf (zipped
+## Sketchfab download), scene.glb or <id>.gltf. "" when there is none.
+static func model_path(d: Dictionary) -> String:
+    var cands: Array[String] = []
+    var p := str(d.get("glb", ""))
+    if p != "":
+        cands.append(p)
+    var id := str(d["id"])
+    for c: String in ["res://assets/cars/%s/scene.gltf", "res://assets/cars/%s/scene.glb", "res://assets/cars/%s.gltf"]:
+        cands.append(c % id)
+    for c: String in cands:
+        if ResourceLoader.exists(c):
+            return c
+    return ""
+
+
 static func index_of(id: String) -> int:
     for i in CARS.size():
         if CARS[i]["id"] == id:

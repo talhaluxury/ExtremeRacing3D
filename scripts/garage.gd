@@ -36,78 +36,10 @@ func _ready() -> void:
 # ---------------------------------------------------------------- showroom
 
 func _build_scene() -> void:
-    var env := Environment.new()
-    env.background_mode = Environment.BG_SKY
-    var sky := Sky.new()
-    var sm := ProceduralSkyMaterial.new()
-    sm.sky_top_color = Color(0.02, 0.02, 0.05)
-    sm.sky_horizon_color = Color(0.28, 0.30, 0.40)
-    sm.ground_horizon_color = Color(0.28, 0.30, 0.40)
-    sm.ground_bottom_color = Color(0.03, 0.03, 0.04)
-    sky.sky_material = sm
-    env.sky = sky
-    env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-    env.ambient_light_energy = 0.6
-    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    var we := WorldEnvironment.new()
-    we.environment = env
-    add_child(we)
-
-    # floor: dark disc with metallic sheen
-    var floor_mi := MeshInstance3D.new()
-    var cyl := CylinderMesh.new()
-    cyl.top_radius = 6.0
-    cyl.bottom_radius = 6.0
-    cyl.height = 0.1
-    cyl.radial_segments = 48
-    floor_mi.mesh = cyl
-    var fm := StandardMaterial3D.new()
-    fm.albedo_color = Color(0.05, 0.05, 0.07)
-    fm.metallic = 0.8
-    fm.roughness = 0.35
-    floor_mi.material_override = fm
-    floor_mi.position = Vector3(0, -0.05, 0)
-    add_child(floor_mi)
-
-    # gold ring around the floor
-    var ring := MeshInstance3D.new()
-    var tm := TorusMesh.new()
-    tm.inner_radius = 5.9
-    tm.outer_radius = 6.1
-    ring.mesh = tm
-    var rm := StandardMaterial3D.new()
-    rm.albedo_color = Color(0.1, 0.75, 1.0)
-    rm.emission_enabled = true
-    rm.emission = Color(0.1, 0.7, 1.0)
-    rm.emission_energy_multiplier = 1.5
-    ring.material_override = rm
-    ring.position = Vector3(0, 0.0, 0)
-    add_child(ring)
-
-    # key light (shadow), rim lights
-    var key := SpotLight3D.new()
-    key.position = Vector3(4, 7, 5)
-    key.look_at_from_position(key.position, Vector3(0, 0.5, 0), Vector3.UP)
-    key.light_energy = 6.0
-    key.spot_range = 20.0
-    key.spot_angle = 40.0
-    key.shadow_enabled = GameManager.graphics_quality > 0
-    add_child(key)
-    var rim := OmniLight3D.new()
-    rim.position = Vector3(-5, 2.5, -4)
-    rim.light_color = Color(0.4, 0.6, 1.0)
-    rim.light_energy = 3.0
-    rim.omni_range = 14.0
-    add_child(rim)
-    var rim2 := OmniLight3D.new()
-    rim2.position = Vector3(5, 2.0, -5)
-    rim2.light_color = Color(1.0, 0.7, 0.4)
-    rim2.light_energy = 2.0
-    rim2.omni_range = 14.0
-    add_child(rim2)
+    Showroom.build_stage(self)
 
     _cam = Camera3D.new()
-    _cam.fov = 50.0
+    _cam.fov = 38.0
     add_child(_cam)
     _place_camera()
 

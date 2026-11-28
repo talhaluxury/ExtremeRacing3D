@@ -26,12 +26,27 @@ var _gas_press_time: float = -1.0   # seconds before GO when GAS was last presse
 var _all_cars: Array[CarController] = []
 
 
+var _slots: Array[Dictionary] = []
+var _preloaded: Array[Resource] = []
+
+
+## Builds the race in real stages. The loading overlay shows each one; the
+## bar moves only when a stage is finished. The scene stays switched off
+## (no physics, no countdown) until everything exists.
 func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_DISABLED
+    LoadOverlay.begin(get_tree())
+    await _stage("Initializing game", 0.03)
+    _plan_grid()
+    await _preload_models()
+
+    await _stage("Loading environment", 0.40)
     var environment := RaceEnvironment.new()
     add_child(environment)
     environment.build(RaceEnvironment.preset_for_track(GameManager.track_index))
     sun = environment.sun
 
+    await _stage("Preparing track", 0.55)
     track = TrackBuilder.new()
     track.layout = GameManager.track_index
     track.dusk = environment.dusk
@@ -41,6 +56,7 @@ func _ready() -> void:
 
     GameManager.apply_quality(get_viewport(), sun)
 
+    await _stage("Preparing interface and controls", 0.68)
     speed_lines = SpeedLines.new()
     add_child(speed_lines)
     hud = RaceHud.new()
@@ -71,7 +87,68 @@ func _ready() -> void:
     if GameManager.tilt_enabled:
         GameManager.calibrate_tilt()
 
-    _setup_race()
+    await _setup_race()
+    process_mode = Node.PROCESS_MODE_INHERIT
+    LoadOverlay.finish()
+
+
+func _stage(text: String, fraction: float) -> void:
+    LoadOverlay.report(text, fraction)
+    await get_tree().process_frame
+
+
+## Who starts where: the player's car and the AI cars (same tier +/- one).
+func _plan_grid() -> void:
+    var mode := GameManager.mode
+    var total := (5 if mode == GameManager.MODE_QUICK else 0) + 1
+    var player_slot := mini(2, total - 1)
+    var ai_n := 0
+    _slots.clear()
+    for s in total:
+        var is_player := (s == player_slot)
+        var data: Dictionary
+        if is_player:
+            data = GameManager.get_car_data()
+        else:
+            var tier := clampi(GameManager.selected_car + randi_range(-1, 1), 0, CarData.CARS.size() - 1)
+            data = CarData.CARS[tier].duplicate()
+            data["color"] = AI_COLORS[ai_n % AI_COLORS.size()]
+            ai_n += 1
+        _slots.append({"data": data, "player": is_player})
+
+
+## Loads the car models (with their textures) in a background thread and shows
+## the real loading progress.
+func _preload_models() -> void:
+    var paths: Array[String] = []
+    for sl in _slots:
+        var d: Dictionary = sl["data"]
+        var p := CarData.model_path(d)
+        if p != "" and not paths.has(p):
+            paths.append(p)
+    if paths.is_empty():
+        return
+    for p in paths:
+        ResourceLoader.load_threaded_request(p)
+    while true:
+        var done := 0
+        var sum := 0.0
+        for p in paths:
+            var prog: Array = []
+            var st := ResourceLoader.load_threaded_get_status(p, prog)
+            if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+                sum += float(prog[0])
+            else:
+                sum += 1.0
+                done += 1
+        LoadOverlay.report("Loading vehicles and textures", 0.06 + 0.32 * sum / float(paths.size()))
+        if done >= paths.size():
+            break
+        await get_tree().process_frame
+    for p in paths:
+        var res: Resource = ResourceLoader.load_threaded_get(p)
+        if res != null:
+            _preloaded.append(res)
 
 
 func _setup_race() -> void:
@@ -100,14 +177,11 @@ func _setup_race() -> void:
         var start_idx := track.count - 4 - row * 4
         var lateral := -4.0 if s % 2 == 0 else 4.0
 
-        var data: Dictionary
+        var data: Dictionary = _slots[s]["data"]
         if is_player:
-            data = GameManager.get_car_data()
+            await _stage("Preparing your car", 0.70)
         else:
-            # AI cars are from the same tier as the player's car (+/- one step)
-            var tier := clampi(GameManager.selected_car + randi_range(-1, 1), 0, CarData.CARS.size() - 1)
-            data = CarData.CARS[tier].duplicate()
-            data["color"] = AI_COLORS[ai_n % AI_COLORS.size()]
+            await _stage("Preparing AI opponents", 0.72 + 0.2 * float(s) / float(total))
 
         var car := CarController.new()
         car.setup(data)
@@ -145,6 +219,7 @@ func _setup_race() -> void:
     for ai in ai_list:
         ai.others = _all_cars
 
+    await _stage("Preparing race", 0.95)
     cam.target = player_car
     cam.snap(player_car.transform)
     manager.begin()

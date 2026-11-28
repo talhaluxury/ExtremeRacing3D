@@ -167,7 +167,9 @@ func tilt_steer() -> float:
 
 ## Opens the loading screen, which then opens the race.
 func start_race() -> void:
-    get_tree().change_scene_to_file("res://scenes/loading.tscn")
+    LoadOverlay.begin(get_tree())
+    get_tree().create_timer(0.15).timeout.connect(func() -> void:
+        get_tree().change_scene_to_file("res://scenes/race.tscn"))
 
 
 func next_unlocked_track(from: int) -> int:

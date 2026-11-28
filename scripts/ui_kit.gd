@@ -11,6 +11,8 @@ static func screen(root: Control, title_text: String, back_scene: String = "res:
     bg.set_anchors_preset(Control.PRESET_FULL_RECT)
     root.add_child(bg)
     UITheme.backdrop(root)
+    root.modulate.a = 0.0
+    root.create_tween().tween_property(root, "modulate:a", 1.0, 0.3)
     var margin := MarginContainer.new()
     margin.set_anchors_preset(Control.PRESET_FULL_RECT)
     for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:

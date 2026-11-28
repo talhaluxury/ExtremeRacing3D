@@ -5,12 +5,12 @@ extends RefCounted
 ## screen picks it up. Buttons with theme_type_variation "PrimaryButton" get
 ## the orange racing-style slanted look.
 
-const BG := Color(0.02, 0.035, 0.08)
-const ACCENT := Color(0.10, 0.78, 1.0)
-const ACCENT_2 := Color(0.62, 0.93, 1.0)
-const TEXT := Color(0.96, 0.98, 1.0)
-const TEXT_DIM := Color(0.66, 0.74, 0.88)
-const GOOD := Color(0.35, 0.95, 0.55)
+const BG := Color(0.028, 0.028, 0.034)
+const ACCENT := Color(0.86, 0.07, 0.10)
+const ACCENT_2 := Color(0.97, 0.97, 1.0)
+const TEXT := Color(0.96, 0.96, 0.98)
+const TEXT_DIM := Color(0.66, 0.67, 0.72)
+const GOOD := Color(0.4, 0.92, 0.55)
 
 static var _theme: Theme = null
 
@@ -69,42 +69,42 @@ static func _build() -> Theme:
     t.default_font_size = 24
     var white := Color(1, 1, 1)
 
-    # Button: clear glass
-    t.set_stylebox("normal", "Button", glass(Color(1, 1, 1, 0.20), Color(0.6, 0.75, 1.0, 0.07), Color(1, 1, 1, 0.5), 0.16))
-    t.set_stylebox("hover", "Button", glass(Color(1, 1, 1, 0.30), Color(0.6, 0.8, 1.0, 0.13), Color(1, 1, 1, 0.75), 0.2))
-    t.set_stylebox("pressed", "Button", glass(Color(0.2, 0.8, 1.0, 0.55), Color(0.0, 0.45, 0.85, 0.45), Color(1, 1, 1, 0.9), 0.2))
-    t.set_stylebox("disabled", "Button", glass(Color(1, 1, 1, 0.07), Color(1, 1, 1, 0.03), Color(1, 1, 1, 0.18), 0.0))
+    # Button: graphite glass
+    t.set_stylebox("normal", "Button", glass(Color(1, 1, 1, 0.13), Color(0.7, 0.7, 0.75, 0.05), Color(1, 1, 1, 0.38), 0.12))
+    t.set_stylebox("hover", "Button", glass(Color(1, 1, 1, 0.22), Color(0.8, 0.8, 0.85, 0.1), Color(1, 1, 1, 0.65), 0.18))
+    t.set_stylebox("pressed", "Button", glass(Color(0.95, 0.2, 0.2, 0.7), Color(0.5, 0.02, 0.05, 0.65), Color(1, 1, 1, 0.8), 0.15))
+    t.set_stylebox("disabled", "Button", glass(Color(1, 1, 1, 0.05), Color(1, 1, 1, 0.02), Color(1, 1, 1, 0.12), 0.0))
     t.set_stylebox("focus", "Button", glass(Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(ACCENT.r, ACCENT.g, ACCENT.b, 1.0), 0.0))
     t.set_color("font_color", "Button", TEXT)
     t.set_color("font_hover_color", "Button", white)
     t.set_color("font_pressed_color", "Button", white)
     t.set_color("font_focus_color", "Button", white)
-    t.set_color("font_disabled_color", "Button", Color(0.5, 0.56, 0.68))
+    t.set_color("font_disabled_color", "Button", Color(0.45, 0.46, 0.52))
 
-    # Primary: bright cyan glass
+    # Primary: metallic red glass
     t.set_type_variation("PrimaryButton", "Button")
-    t.set_stylebox("normal", "PrimaryButton", glass(Color(0.45, 0.92, 1.0, 0.92), Color(0.0, 0.5, 0.95, 0.9), Color(1, 1, 1, 0.85), 0.38))
-    t.set_stylebox("hover", "PrimaryButton", glass(Color(0.65, 0.97, 1.0, 0.97), Color(0.1, 0.6, 1.0, 0.95), Color(1, 1, 1, 1.0), 0.42))
-    t.set_stylebox("pressed", "PrimaryButton", glass(Color(0.0, 0.55, 0.9, 0.95), Color(0.0, 0.3, 0.7, 0.95), Color(1, 1, 1, 0.9), 0.15))
+    t.set_stylebox("normal", "PrimaryButton", glass(Color(0.97, 0.27, 0.27, 0.96), Color(0.55, 0.02, 0.05, 0.96), Color(1, 1, 1, 0.6), 0.34))
+    t.set_stylebox("hover", "PrimaryButton", glass(Color(1.0, 0.4, 0.38, 1.0), Color(0.66, 0.04, 0.08, 1.0), Color(1, 1, 1, 0.9), 0.4))
+    t.set_stylebox("pressed", "PrimaryButton", glass(Color(0.6, 0.03, 0.06, 1.0), Color(0.35, 0.0, 0.03, 1.0), Color(1, 1, 1, 0.7), 0.12))
     t.set_stylebox("focus", "PrimaryButton", glass(Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(1, 1, 1, 1.0), 0.0))
     t.set_color("font_color", "PrimaryButton", white)
     t.set_color("font_hover_color", "PrimaryButton", white)
     t.set_color("font_pressed_color", "PrimaryButton", white)
     t.set_color("font_focus_color", "PrimaryButton", white)
-    t.set_color("font_outline_color", "PrimaryButton", Color(0.0, 0.2, 0.45, 0.6))
+    t.set_color("font_outline_color", "PrimaryButton", Color(0.25, 0.0, 0.02, 0.6))
     t.set_constant("outline_size", "PrimaryButton", 4)
 
     # Panels: larger glass sheets
-    var panel := glass(Color(0.85, 0.93, 1.0, 0.16), Color(0.4, 0.55, 0.9, 0.08), Color(1, 1, 1, 0.35), 0.1, 26.0, Vector4(20, 14, 20, 14))
+    var panel := glass(Color(0.30, 0.30, 0.34, 0.62), Color(0.07, 0.07, 0.09, 0.72), Color(1, 1, 1, 0.22), 0.08, 26.0, Vector4(20, 14, 20, 14))
     t.set_stylebox("panel", "PanelContainer", panel)
     t.set_stylebox("panel", "Panel", panel)
 
     t.set_color("font_color", "Label", TEXT)
 
     # Progress bar
-    var bg := glass(Color(1, 1, 1, 0.10), Color(1, 1, 1, 0.04), Color(1, 1, 1, 0.3), 0.0, 20.0, Vector4(6, 4, 6, 4))
+    var bg := glass(Color(0.2, 0.2, 0.23, 0.8), Color(0.08, 0.08, 0.1, 0.8), Color(1, 1, 1, 0.2), 0.0, 20.0, Vector4(6, 4, 6, 4))
     t.set_stylebox("background", "ProgressBar", bg)
-    var fill := glass(Color(0.55, 0.95, 1.0, 1.0), Color(0.0, 0.55, 1.0, 1.0), Color(1, 1, 1, 0.5), 0.35, 20.0, Vector4(6, 4, 6, 4))
+    var fill := glass(Color(1.0, 0.35, 0.33, 1.0), Color(0.6, 0.02, 0.06, 1.0), Color(1, 1, 1, 0.45), 0.34, 20.0, Vector4(6, 4, 6, 4))
     t.set_stylebox("fill", "ProgressBar", fill)
     t.set_color("font_color", "ProgressBar", white)
 
@@ -125,8 +125,8 @@ static func _build() -> Theme:
 ## first child so it sits behind everything else.
 static func backdrop(parent: Control) -> void:
     var g := Gradient.new()
-    g.set_color(0, Color(0.02, 0.025, 0.05))
-    g.set_color(1, Color(0.09, 0.11, 0.2))
+    g.set_color(0, Color(0.015, 0.015, 0.02))
+    g.set_color(1, Color(0.12, 0.12, 0.145))
     var gt := GradientTexture2D.new()
     gt.gradient = g
     gt.fill_from = Vector2(0.0, 0.0)

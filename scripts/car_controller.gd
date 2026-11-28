@@ -582,17 +582,7 @@ func _make_wheel_visual() -> Node3D:
 ## Model file for this car: the "glb" path from car_data.gd, else
 ## assets/cars/<id>/scene.gltf (a zipped Sketchfab download), scene.glb or <id>.gltf.
 func _find_model_path() -> String:
-    var cands: Array[String] = []
-    var p := str(data.get("glb", ""))
-    if p != "":
-        cands.append(p)
-    var id := str(data["id"])
-    for c: String in ["res://assets/cars/%s/scene.gltf", "res://assets/cars/%s/scene.glb", "res://assets/cars/%s.gltf"]:
-        cands.append(c % id)
-    for c: String in cands:
-        if ResourceLoader.exists(c):
-            return c
-    return ""
+    return CarData.model_path(data)
 
 
 func _try_load_glb() -> void:

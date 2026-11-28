@@ -84,7 +84,7 @@ func _add_event(parent: Control, i: int) -> void:
     b.text = "%s      [%s]\n%s" % [line1, status, line2]
     b.disabled = not open
     if open and not passed:
-        b.modulate = Color(0.7, 0.95, 1.0)
+        b.modulate = Color(1.0, 0.8, 0.8)
     elif passed:
         b.modulate = Color(0.7, 1.0, 0.7)
     b.pressed.connect(func() -> void: start_event(i))
