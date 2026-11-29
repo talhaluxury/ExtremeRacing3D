@@ -17,7 +17,7 @@ const FPS_OPTIONS := [30, 60]
 var mode: int = MODE_QUICK
 var track_index: int = 0
 var difficulty: int = 1   # 0 easy, 1 normal, 2 hard
-var laps: int = 3
+var laps: int = 5
 var selected_car: int = 0
 var graphics_quality: int = 1  # 0 = low, 1 = medium, 2 = high
 var target_fps: int = 60

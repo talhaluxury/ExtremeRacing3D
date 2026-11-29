@@ -8,6 +8,7 @@ extends VehicleBody3D
 signal crashed(intensity: float)
 
 const WHEEL_RADIUS := 0.34
+const VISUAL_SCALE := 1.3   # imported car models are drawn this much bigger
 const REVERSE_MAX := 12.0
 const GRIP_NORMAL := 4.0
 const GRIP_HANDBRAKE := 1.5
@@ -40,6 +41,8 @@ var _wheel_visuals: Array[Node3D] = []
 var _model_wheels: Array[Dictionary] = []   # imported wheel parts that spin / steer
 var _model_spin: float = 0.0
 var use_model: bool = true
+var damage: float = 0.0          # 0 = new, 1 = wrecked
+var _smoke: CPUParticles3D
 var _tail_mats: Array[StandardMaterial3D] = []
 var _body_visual: Node3D
 var tire_mult: float = 1.0
@@ -106,6 +109,8 @@ func _physics_process(delta: float) -> void:
     # A sudden speed drop in one physics tick means we hit something.
     if _prev_speed - spd > 4.0:
         crashed.emit(clampf((_prev_speed - spd) / 15.0, 0.25, 1.0))
+        _crash_sparks(clampf((_prev_speed - spd) / 15.0, 0.25, 1.0))
+        add_damage(clampf((_prev_speed - spd) / 15.0, 0.25, 1.0))
         drift.cancel()
     _prev_speed = spd
 
@@ -169,6 +174,8 @@ func _update_steering(steer_in: float, delta: float) -> void:
     if handbrake_on or drift.drifting:
         limit = maxf(limit, 0.2)   # allow counter-steering in a slide
     var target := steer_in * limit
+    if damage > 0.5:
+        target += (damage - 0.5) * 0.12   # bent steering: the car pulls to one side
     var rate := (2.5 if absf(target) > absf(steering) else 4.0) * steer_rate_mult
     steering = move_toward(steering, target, rate * delta)
 
@@ -190,8 +197,8 @@ func _apply_forces(throttle: float, brake_in: float, fwd: Vector3) -> void:
 
     if grounded_wheels >= 2:
         var boost := nitro.boost
-        var eff_accel := accel * (1.0 + 0.9 * boost)
-        var eff_max := max_speed * (1.0 + 0.22 * boost)
+        var eff_accel := accel * (1.0 + 0.9 * boost) * (1.0 - 0.35 * damage)
+        var eff_max := max_speed * (1.0 + 0.22 * boost) * (1.0 - 0.3 * damage)
         var drive := maxf(throttle, 1.0 if nitro.active else 0.0)
         var ratio := clampf(forward_speed / eff_max, 0.0, 1.0)
         var taper := 1.0 - ratio * ratio * ratio
@@ -648,7 +655,7 @@ func _fit_glb(inst: Node3D) -> void:
         yaw = PI * 0.5
     yaw += PI + deg_to_rad(float(data.get("glb_rotation_y", 0.0)))
     var long_len := maxf(box.size.x, box.size.z)
-    var k := float(data["length"]) / long_len * float(data.get("glb_scale", 1.0))
+    var k := float(data["length"]) / long_len * float(data.get("glb_scale", 1.0)) * VISUAL_SCALE
     var b := Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3.ONE * k)
     var center := box.get_center()
     var bottom := Vector3(center.x, box.position.y, center.z)
@@ -704,7 +711,7 @@ func _collect_wheel_parts(n: Node, out: Array[Node3D]) -> void:
             var big := maxf(sz.x, maxf(sz.y, sz.z))
             var par := (c as Node3D).get_parent() as Node3D
             var real: float = big * (par.global_basis.get_scale().x if par != null else 1.0)
-            if box.size != Vector3.ZERO and real < 1.1 and real > 0.3:
+            if box.size != Vector3.ZERO and real < 1.6 and real > 0.3:
                 out.append(c as Node3D)
                 continue
         _collect_wheel_parts(c, out)
@@ -764,3 +771,79 @@ func _animate_model_wheels(delta: float) -> void:
             rot = Basis(Vector3.UP, steer_a)
         rot = rot * Basis(spin_axis, fposmod(float(d["spin"]), TAU))
         pivot.transform = Transform3D(rot, d["center"])
+
+
+## Burst of sparks and smoke where the car hit something.
+func _crash_sparks(intensity: float) -> void:
+    var p := CPUParticles3D.new()
+    p.one_shot = true
+    p.emitting = true
+    p.amount = int(18 + 30 * intensity)
+    p.lifetime = 0.7
+    p.explosiveness = 1.0
+    p.direction = Vector3.UP
+    p.spread = 70.0
+    p.initial_velocity_min = 4.0
+    p.initial_velocity_max = 10.0 + 8.0 * intensity
+    p.gravity = Vector3(0, -14, 0)
+    p.scale_amount_min = 0.05
+    p.scale_amount_max = 0.14
+    var mesh := SphereMesh.new()
+    mesh.radius = 0.5
+    mesh.height = 1.0
+    mesh.radial_segments = 6
+    mesh.rings = 3
+    var mat := StandardMaterial3D.new()
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.albedo_color = Color(1.0, 0.7, 0.2)
+    mesh.material = mat
+    p.mesh = mesh
+    get_parent().add_child(p)
+    p.global_position = global_position + Vector3.UP * 0.6
+    get_tree().create_timer(1.5).timeout.connect(p.queue_free)
+
+
+## Hit points: every crash adds damage. Damaged cars are slower and pull to one
+## side; smoke (and fire when badly hurt) comes out of the front.
+func add_damage(intensity: float) -> void:
+    damage = minf(1.0, damage + intensity * 0.16)
+    _update_smoke()
+
+
+func repair(amount: float = 1.0) -> void:
+    damage = maxf(0.0, damage - amount)
+    _update_smoke()
+
+
+func _update_smoke() -> void:
+    if damage < 0.3:
+        if _smoke != null:
+            _smoke.emitting = false
+        return
+    if _smoke == null:
+        _smoke = CPUParticles3D.new()
+        _smoke.position = Vector3(0.0, 0.8, -1.4)
+        _smoke.lifetime = 1.4
+        _smoke.direction = Vector3.UP
+        _smoke.spread = 18.0
+        _smoke.initial_velocity_min = 1.2
+        _smoke.initial_velocity_max = 2.4
+        _smoke.gravity = Vector3(0, 0.6, 0)
+        _smoke.scale_amount_min = 0.5
+        _smoke.scale_amount_max = 1.1
+        var m := SphereMesh.new()
+        m.radius = 0.5
+        m.height = 1.0
+        m.radial_segments = 8
+        m.rings = 4
+        var mat := StandardMaterial3D.new()
+        mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+        mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        mat.albedo_color = Color(0.25, 0.25, 0.25, 0.55)
+        m.material = mat
+        _smoke.mesh = m
+        add_child(_smoke)
+    _smoke.emitting = true
+    _smoke.amount = int(6 + 14 * damage)
+    var mm := (_smoke.mesh as SphereMesh).material as StandardMaterial3D
+    mm.albedo_color = Color(0.1, 0.1, 0.1, 0.6) if damage < 0.75 else Color(0.9, 0.35, 0.1, 0.7)

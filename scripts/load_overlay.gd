@@ -59,12 +59,14 @@ func _ready() -> void:
     bg.color = UITheme.BG
     bg.set_anchors_preset(Control.PRESET_FULL_RECT)
     root.add_child(bg)
-    _add_asphalt_bg(root)
-    UITheme.backdrop(root)
-    var car_art := CarArt.new()
-    car_art.set_anchors_preset(Control.PRESET_FULL_RECT)
-    car_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.add_child(car_art)
+    var photo := _add_photo_bg(root)
+    if not photo:
+        _add_asphalt_bg(root)
+        UITheme.backdrop(root)
+        var car_art := CarArt.new()
+        car_art.set_anchors_preset(Control.PRESET_FULL_RECT)
+        car_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        root.add_child(car_art)
 
     var track_name: String = GameManager.TRACK_NAMES[GameManager.track_index]
     var car_name := str(GameManager.get_car_data()["name"]).to_upper()
@@ -203,3 +205,36 @@ class CarArt extends Control:
             draw_circle(c, 0.10 * w * 0.55 + 2.0, Color(0.02, 0.02, 0.03))
             draw_arc(c, 0.10 * w * 0.5, 0.0, TAU, 32, Color(0.75, 0.75, 0.8, 0.9), 3.0, true)
             draw_circle(c, 0.10 * w * 0.18, Color(0.86, 0.07, 0.10))
+
+
+## Full-screen car photo (assets/ui/loading_bg.jpg) with a dark fade on the left
+## so the text stays readable. Returns false if the file is missing.
+func _add_photo_bg(root: Control) -> bool:
+    var path := "res://assets/ui/loading_bg.jpg"
+    if not ResourceLoader.exists(path):
+        return false
+    var tex := load(path) as Texture2D
+    if tex == null:
+        return false
+    var tr := TextureRect.new()
+    tr.texture = tex
+    tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+    tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(tr)
+    var g := Gradient.new()
+    g.colors = PackedColorArray([Color(0, 0, 0, 0.88), Color(0, 0, 0, 0.35), Color(0, 0, 0, 0.55)])
+    g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+    var gt := GradientTexture2D.new()
+    gt.gradient = g
+    gt.fill_from = Vector2(0, 0)
+    gt.fill_to = Vector2(1, 0.25)
+    var shade := TextureRect.new()
+    shade.texture = gt
+    shade.stretch_mode = TextureRect.STRETCH_SCALE
+    shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(shade)
+    return true

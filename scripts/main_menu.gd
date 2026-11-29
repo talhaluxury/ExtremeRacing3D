@@ -4,7 +4,7 @@ extends Control
 
 const MODES := ["QUICK RACE", "TIME TRIAL", "FREE DRIVE"]
 const DIFFS := ["EASY", "NORMAL", "HARD"]
-const LAP_OPTIONS := [1, 2, 3, 5]
+const LAP_OPTIONS := [3, 5, 8, 10, 15]
 
 var _track_btn: Button
 var _diff_btn: Button

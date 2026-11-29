@@ -12,6 +12,8 @@ var _time: Label
 var _best: Label
 var _nitro_bar: ProgressBar
 var _nitro_label: Label
+var _dmg_bar: ProgressBar
+var _dmg_label: Label
 var _drift: Label
 var _drift_total: Label
 var _msg: Label
@@ -52,6 +54,15 @@ func _ready() -> void:
     _nitro_label = _label(root, 18, HORIZONTAL_ALIGNMENT_CENTER, UITheme.TEXT_DIM)
     _place(_nitro_label, 0.5, 0.0, -190.0, 36.0, 190.0, 60.0)
     _nitro_label.text = "NITRO"
+    _dmg_bar = ProgressBar.new()
+    _dmg_bar.show_percentage = false
+    _dmg_bar.max_value = 1.0
+    _dmg_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(_dmg_bar)
+    _place(_dmg_bar, 0.5, 0.0, -90.0, 66.0, 90.0, 76.0)
+    _dmg_label = _label(root, 16, HORIZONTAL_ALIGNMENT_CENTER, UITheme.TEXT_DIM)
+    _place(_dmg_label, 0.5, 0.0, -90.0, 78.0, 90.0, 98.0)
+    _dmg_label.text = "DAMAGE 0%"
 
     # bottom centre: digital speedometer
     var meter := PanelContainer.new()
@@ -130,6 +141,12 @@ func _process(delta: float) -> void:
         _msg_left -= delta
         if _msg_left <= 0.0:
             _msg.text = ""
+
+
+func set_damage(d: float) -> void:
+    _dmg_bar.value = clampf(d, 0.0, 1.0)
+    _dmg_label.text = "DAMAGE %d%%" % roundi(d * 100.0)
+    _dmg_label.add_theme_color_override("font_color", UITheme.ACCENT if d > 0.6 else UITheme.TEXT_DIM)
 
 
 func set_nitro(ratio: float, active: bool) -> void:

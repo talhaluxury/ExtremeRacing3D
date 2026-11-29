@@ -3,24 +3,25 @@ extends Node3D
 ## Builds a closed-loop racing track from code: road mesh with collision,
 ## barrier walls, ground, trees, distant mountains and a start line.
 
-const SAMPLES := 480
-const ROAD_WIDTH := 26.0
+const SAMPLES := 720
+const TRACK_SCALE := 2.2   # whole map is this much bigger than the original loop
+const ROAD_WIDTH := 34.0
 const USE_ROAD_PHOTO := false            # needs a plain asphalt texture (no painted lines)
 const ROAD_GRAIN_GAIN := 2.4             # brightens the road when the asphalt grain is multiplied in
 const WALL_HEIGHT := 1.2
 const WALL_THICKNESS := 0.6
 const TUNNEL_HEIGHT := 7.0
 const CHUNKS := 12                       # scenery is split into chunks so far ones are culled
-const TREE_COUNTS := [180, 320, 450]     # by graphics quality (low, medium, high)
-const ROCK_COUNTS := [40, 90, 140]
-const BUSH_COUNTS := [60, 160, 260]
+const TREE_COUNTS := [260, 480, 700]     # by graphics quality (low, medium, high)
+const ROCK_COUNTS := [60, 130, 200]
+const BUSH_COUNTS := [90, 240, 380]
 const LAMP_STEP := [24, 16, 12]          # road samples between lamp posts
 const SCENERY_VIEW := 900.0              # metres
 const LAMP_VIEW := 450.0
-const PALM_COUNTS := [70, 140, 200]
-const CACTUS_COUNTS := [60, 120, 180]
+const PALM_COUNTS := [100, 200, 300]
+const CACTUS_COUNTS := [90, 180, 270]
 const DUNE_COUNTS := [14, 24, 36]
-const BUILDING_COUNTS := [60, 110, 170]
+const BUILDING_COUNTS := [90, 160, 240]
 
 var points := PackedVector3Array()
 var tangents := PackedVector3Array()
@@ -35,6 +36,11 @@ var _rng := RandomNumberGenerator.new()
 func build() -> void:
     _rng.seed = 12345 + layout
     theme = TrackData.info(layout)
+    theme = theme.duplicate()
+    var scaled: Array = []
+    for t: Array in theme["tunnels"]:   # tunnel ranges are written for 480 samples
+        scaled.append([int(float(t[0]) * float(SAMPLES) / 480.0), int(float(t[1]) * float(SAMPLES) / 480.0)])
+    theme["tunnels"] = scaled
     _make_centerline()
     _build_road()
     _build_walls()
@@ -95,6 +101,7 @@ func _make_centerline() -> void:
                 r = 270.0 + 50.0 * sin(2.0 * a + 0.3) + 32.0 * sin(4.0 * a)
             4:   # night city
                 r = 255.0 + 55.0 * sin(2.0 * a + 1.2) + 22.0 * sin(4.0 * a)
+        r *= TRACK_SCALE
         points[i] = Vector3(cos(a) * r, 0.0, sin(a) * r)
     for i in SAMPLES:
         var nxt := points[(i + 1) % SAMPLES]
@@ -259,7 +266,7 @@ func _build_ground() -> void:
     if bool(theme["ocean"]):
         # Sand island with ocean around it. The invisible collision floor
         # below still covers everything, so the car never falls through.
-        ground_size = 1100.0
+        ground_size = 2000.0
         var sea := PlaneMesh.new()
         sea.size = Vector2(8000.0, 8000.0)
         var sea_mat := StandardMaterial3D.new()
@@ -635,7 +642,7 @@ func _build_city() -> void:
     var buildings: Array = []
     var neon: Array = [[], [], []]   # magenta, cyan, yellow
     var tries := 0
-    while buildings.size() < int(BUILDING_COUNTS[q]) and tries < 900:
+    while buildings.size() < int(BUILDING_COUNTS[q]) and tries < 1500:
         tries += 1
         var i := _rng.randi_range(0, SAMPLES - 1)
         var side := -1.0 if _rng.randf() < 0.5 else 1.0
@@ -761,7 +768,7 @@ func _build_mountains() -> void:
     var n_mt := int(theme["mountains"])
     for k in n_mt:
         var ang := TAU * float(k) / float(n_mt) + _rng.randf_range(-0.15, 0.15)
-        var dist := _rng.randf_range(1300.0, 1800.0)
+        var dist := _rng.randf_range(1900.0, 2500.0)
         var h := _rng.randf_range(350.0, 700.0)
         var cm := CylinderMesh.new()
         cm.top_radius = h * 0.02

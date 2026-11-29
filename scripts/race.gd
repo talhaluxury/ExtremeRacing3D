@@ -100,7 +100,7 @@ func _stage(text: String, fraction: float) -> void:
 ## Who starts where: the player's car and the AI cars (same tier +/- one).
 func _plan_grid() -> void:
     var mode := GameManager.mode
-    var total := (5 if mode == GameManager.MODE_QUICK else 0) + 1
+    var total := 1   # solo races, no AI cars
     var player_slot := mini(2, total - 1)
     var ai_n := 0
     _slots.clear()
@@ -165,7 +165,7 @@ func _setup_race() -> void:
     AudioManager.play_music("race")
     manager.player_finished.connect(_on_player_finished)
 
-    var ai_count := 5 if mode == GameManager.MODE_QUICK else 0
+    var ai_count := 0   # no opponents: solo races
     var total := ai_count + 1
     var player_slot := mini(2, total - 1)
     var ai_list: Array[AIController] = []
@@ -175,7 +175,7 @@ func _setup_race() -> void:
         var is_player := (s == player_slot)
         var row := s >> 1
         var start_idx := track.count - 4 - row * 4
-        var lateral := -5.5 if s % 2 == 0 else 5.5
+        var lateral := -7.0 if s % 2 == 0 else 7.0
 
         var data: Dictionary = _slots[s]["data"]
         if is_player:
@@ -255,6 +255,7 @@ func _on_race_started() -> void:
 func _respawn_player() -> void:
     var xf := track.grid_transform(manager.player.last_idx, 0.0)
     player_car.reset_to(xf)
+    player_car.repair(0.5)   # a respawn fixes half of the damage
     cam.snap(xf)
     _upside_time = 0.0
 
@@ -302,6 +303,7 @@ func _physics_process(delta: float) -> void:
     hud.set_speed(player_car.speed_kmh)
     hud.set_race_info(manager.get_position(r), total, lap_shown, manager.laps, manager.current_lap_time(r), best)
     hud.set_nitro(player_car.nitro.ratio(), player_car.nitro.active)
+    hud.set_damage(player_car.damage)
     hud.update_drift(player_car.drift)
     speed_lines.set_intensity(clampf((player_car.speed_kmh - 110.0) / 160.0, 0.0, 1.0) * 0.6 + player_car.nitro.boost * 0.7)
 
