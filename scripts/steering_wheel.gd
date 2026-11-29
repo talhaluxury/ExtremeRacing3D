@@ -56,14 +56,13 @@ func _exit_tree() -> void:
 
 func _draw() -> void:
     var r := radius
-    draw_circle(Vector2.ZERO, r, Color(0.0, 0.05, 0.15, 0.28))
-    draw_arc(Vector2.ZERO, r, 0.0, TAU, 64, Color(1, 1, 1, 0.3), 2.0, true)
+    draw_arc(Vector2.ZERO, r, 0.0, TAU, 64, Color(1, 1, 1, 0.22), 2.0, true)
     draw_set_transform(Vector2.ZERO, rot, Vector2.ONE)
-    draw_arc(Vector2.ZERO, r * 0.88, 0.0, TAU, 64, Color(1, 1, 1, 0.5), r * 0.15, true)
+    draw_arc(Vector2.ZERO, r * 0.88, 0.0, TAU, 64, Color(1, 1, 1, 0.42), r * 0.11, true)
     draw_arc(Vector2.ZERO, r * 0.96, 0.0, TAU, 64, Color(1, 1, 1, 0.7), 2.5, true)
-    draw_line(Vector2.ZERO, Vector2(-r * 0.8, 0.0), Color(1, 1, 1, 0.5), r * 0.1, true)
-    draw_line(Vector2.ZERO, Vector2(r * 0.8, 0.0), Color(1, 1, 1, 0.5), r * 0.1, true)
-    draw_line(Vector2.ZERO, Vector2(0.0, r * 0.8), Color(1, 1, 1, 0.5), r * 0.1, true)
-    draw_circle(Vector2.ZERO, r * 0.22, Color(0.9, 0.1, 0.12, 0.85))
+    draw_line(Vector2.ZERO, Vector2(-r * 0.8, 0.0), Color(1, 1, 1, 0.5), r * 0.07, true)
+    draw_line(Vector2.ZERO, Vector2(r * 0.8, 0.0), Color(1, 1, 1, 0.5), r * 0.07, true)
+    draw_line(Vector2.ZERO, Vector2(0.0, r * 0.8), Color(1, 1, 1, 0.5), r * 0.07, true)
+    draw_circle(Vector2.ZERO, r * 0.15, Color(0.9, 0.1, 0.12, 0.8))
     draw_rect(Rect2(-r * 0.05, -r * 0.99, r * 0.1, r * 0.22), Color(0.9, 0.1, 0.12))
     draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

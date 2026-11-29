@@ -13,6 +13,7 @@ for z in "$dir"/*.zip; do
   case "$n" in
     *hdri*|*environment*) kind=sky;;
     asphalt*|*asphalt*) kind=asphalt;;
+    road*) echo "-  $b: Road textures have painted lines, skipped. Use an Asphalt0xx texture."; continue;;
     grass*) kind=grass;;
     rock*|cliff*) kind=rock;;
     ground*|sand*|dirt*|gravel*) kind=ground;;

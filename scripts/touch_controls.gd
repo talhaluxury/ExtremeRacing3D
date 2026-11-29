@@ -77,12 +77,12 @@ func _add(action: String, text: String, anchor: Vector2, offset: Vector2, radius
 
 func _add_wheel() -> void:
     var anchor := Vector2(0, 1)
-    var offset := Vector2(240, -215) * GameManager.touch_scale
+    var offset := Vector2(190, -170) * GameManager.touch_scale
     if GameManager.touch_mirror:
         anchor.x = 1.0
         offset.x = -offset.x
     var wheel := SteeringWheel.new()
-    wheel.radius = 135.0 * GameManager.touch_scale
+    wheel.radius = 95.0 * GameManager.touch_scale
     add_child(wheel)
     _items.append({"action": "steer_wheel", "node": wheel, "anchor": anchor, "offset": offset, "radius": 0.0})
 

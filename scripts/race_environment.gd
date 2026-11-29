@@ -83,6 +83,7 @@ const CLOUD_CLUSTERS := [6, 10, 14]
 var sun: DirectionalLight3D
 var dusk: bool = false
 var _clouds: MultiMeshInstance3D
+var _photo_sky: bool = false
 
 
 static func preset_for_track(track_index: int) -> int:
@@ -110,6 +111,7 @@ func build(preset_index: int) -> void:
         # photo sky for the daytime tracks (also lights and reflects on the cars)
         var pano := PanoramaSkyMaterial.new()
         pano.panorama = hdri
+        _photo_sky = true
         sky.sky_material = pano
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -146,7 +148,8 @@ func build(preset_index: int) -> void:
     sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
     add_child(sun)
 
-    _build_clouds(p["cloud"], CLOUD_CLUSTERS[q])
+    if not _photo_sky:
+        _build_clouds(p["cloud"], CLOUD_CLUSTERS[q])
 
 
 ## Greyer sky and fog, weaker sun.

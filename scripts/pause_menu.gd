@@ -23,6 +23,7 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
 
     _button = Button.new()
+    _button.theme = UITheme.get_theme()
     _button.text = "II"
     _button.add_theme_font_size_override("font_size", 34)
     _button.anchor_left = 1.0

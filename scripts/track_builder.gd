@@ -5,6 +5,7 @@ extends Node3D
 
 const SAMPLES := 480
 const ROAD_WIDTH := 18.0
+const USE_ROAD_PHOTO := false            # needs a plain asphalt texture (no painted lines)
 const ROAD_GRAIN_GAIN := 2.4             # brightens the road when the asphalt grain is multiplied in
 const WALL_HEIGHT := 1.2
 const WALL_THICKNESS := 0.6
@@ -147,7 +148,7 @@ func _build_road() -> void:
     mat.roughness = 0.85
     mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-    if TexLib.has("asphalt"):
+    if USE_ROAD_PHOTO and TexLib.has("asphalt"):
         # photo asphalt grain multiplied over the painted lane markings
         var grain := load(TexLib.DIR + "asphalt/color.jpg") as Texture2D
         mat.detail_enabled = true
@@ -662,6 +663,37 @@ func _add_chunked(mesh: Mesh, mat: Material, items: Array, view_end: float) -> v
         add_child(mmi)
 
 
+## Turns a smooth cone into a rugged mountain: noise pushes the surface in and out.
+func _rugged(cm: CylinderMesh, seed_i: int) -> ArrayMesh:
+    var arr := cm.get_mesh_arrays()
+    var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+    var noise := FastNoiseLite.new()
+    noise.seed = seed_i
+    noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    noise.frequency = 0.0045
+    var h := cm.height
+    var base_r := cm.bottom_radius
+    for i in verts.size():
+        var v := verts[i]
+        var t := clampf((v.y + h * 0.5) / h, 0.0, 1.0)
+        var n := noise.get_noise_3d(v.x, v.y * 1.4, v.z)
+        var n2 := noise.get_noise_3d(v.x * 2.6 + 40.0, v.y * 2.6, v.z * 2.6) * 0.5
+        var d := (n + n2) * base_r * 0.30 * (1.0 - t * 0.55)
+        var flat := Vector2(v.x, v.z)
+        if flat.length() > 0.001:
+            var dir := flat.normalized()
+            v.x += dir.x * d
+            v.z += dir.y * d
+        v.y += n * h * 0.10 * t
+        verts[i] = v
+    arr[Mesh.ARRAY_VERTEX] = verts
+    var st := SurfaceTool.new()
+    st.create_from_arrays(arr)
+    st.deindex()
+    st.generate_normals()
+    return st.commit()
+
+
 func _build_mountains() -> void:
     var mcol: Color = theme["mountain"]
     var mat: StandardMaterial3D = TexLib.material("rock", Color(minf(mcol.r * 1.7, 1.0), minf(mcol.g * 1.7, 1.0), minf(mcol.b * 1.7, 1.0)), 1.0 / 90.0, true)
@@ -675,13 +707,14 @@ func _build_mountains() -> void:
         var dist := _rng.randf_range(1300.0, 1800.0)
         var h := _rng.randf_range(350.0, 700.0)
         var cm := CylinderMesh.new()
-        cm.top_radius = 0.0
+        cm.top_radius = h * 0.02
         cm.bottom_radius = h * _rng.randf_range(0.9, 1.4)
         cm.height = h
-        cm.radial_segments = 8
-        cm.rings = 1
+        cm.radial_segments = 22
+        cm.rings = 12
+        cm.cap_bottom = false
         var mi := MeshInstance3D.new()
-        mi.mesh = cm
+        mi.mesh = _rugged(cm, 100 + k)
         mi.material_override = mat
         mi.position = Vector3(cos(ang) * dist, h * 0.5 - 0.05, sin(ang) * dist)
         mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
