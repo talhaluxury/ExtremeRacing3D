@@ -336,6 +336,63 @@ func _build_trees() -> void:
     if dusk:
         leaf = Color(0.1, 0.24, 0.1)
     _add_chunked(top_mesh, _flat_material(leaf), tops, SCENERY_VIEW)
+    _build_hero_trees()
+
+
+const HERO_TREE := "res://assets/props/tree_gn.glb"
+const HERO_COUNTS := [5, 9, 14]
+
+
+## A few detailed photo-style trees (about 22k triangles each, so only a handful,
+## and hidden when far away). Skipped silently if the model is missing.
+func _build_hero_trees() -> void:
+    if not ResourceLoader.exists(HERO_TREE):
+        return
+    var scene := load(HERO_TREE) as PackedScene
+    if scene == null:
+        return
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 777 + layout
+    for n in int(HERO_COUNTS[GameManager.graphics_quality]):
+        var i := rng.randi_range(0, SAMPLES - 1)
+        var side := -1.0 if rng.randf() < 0.5 else 1.0
+        var pos := points[i] + _right(i) * side * rng.randf_range(ROAD_WIDTH * 0.5 + 12.0, ROAD_WIDTH * 0.5 + 40.0)
+        var tree := scene.instantiate() as Node3D
+        add_child(tree)
+        var box := _tree_aabb(tree, Transform3D.IDENTITY)
+        if box.size.y < 0.01:
+            tree.queue_free()
+            return
+        var k := rng.randf_range(11.0, 16.0) / box.size.y
+        tree.scale = Vector3.ONE * k
+        tree.rotation.y = rng.randf() * TAU
+        tree.position = Vector3(pos.x, pos.y - box.position.y * k - 0.1, pos.z)
+        _tree_cull(tree)
+
+
+func _tree_aabb(n: Node, xf: Transform3D) -> AABB:
+    var out := AABB()
+    var first := true
+    var t := xf
+    if n is Node3D:
+        t = xf * (n as Node3D).transform
+    if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+        out = t * (n as MeshInstance3D).mesh.get_aabb()
+        first = false
+    for c in n.get_children():
+        var b := _tree_aabb(c, t)
+        if b.size == Vector3.ZERO:
+            continue
+        out = b if first else out.merge(b)
+        first = false
+    return out
+
+
+func _tree_cull(n: Node) -> void:
+    if n is GeometryInstance3D:
+        (n as GeometryInstance3D).visibility_range_end = 220.0
+    for c in n.get_children():
+        _tree_cull(c)
 
 
 ## Rocks, bushes and street lamps along the road.
@@ -561,12 +618,12 @@ func _build_dunes() -> void:
 
 
 func _make_window_texture() -> ImageTexture:
-    var img := Image.create(16, 32, false, Image.FORMAT_RGB8)
-    for y in 32:
-        for x in 16:
+    var img := Image.create(24, 48, false, Image.FORMAT_RGB8)
+    for y in 48:
+        for x in 24:
             var c := Color(0.0, 0.0, 0.0)
-            if x % 2 == 0 and y % 2 == 0 and _rng.randf() < 0.4:
-                c = Color(1.0, 0.85, 0.5) if _rng.randf() < 0.7 else Color(0.5, 0.8, 1.0)
+            if x % 3 == 1 and y % 3 == 1 and _rng.randf() < 0.3:
+                c = Color(0.8, 0.62, 0.35) if _rng.randf() < 0.75 else Color(0.4, 0.6, 0.8)
             img.set_pixel(x, y, c)
     img.generate_mipmaps()
     return ImageTexture.create_from_image(img)
@@ -603,7 +660,7 @@ func _build_city() -> void:
     mat.roughness = 0.6
     mat.emission_enabled = true
     mat.emission_texture = _make_window_texture()
-    mat.emission_energy_multiplier = 1.4
+    mat.emission_energy_multiplier = 0.9
     mat.uv1_scale = Vector3(2.0, 4.0, 1.0)
     mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
     _add_chunked(box, mat, buildings, SCENERY_VIEW + 300.0)

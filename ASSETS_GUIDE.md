@@ -57,3 +57,7 @@ and anything over 95 MB. For a zip it does not recognise: `bash tools/add_car.sh
 `"glb_has_wheels"` in car_data.gd: `"auto"` (default) uses the model's own wheels if it has parts named
 wheel/tire; `false` keeps the game's built-in wheels (use this for models without tyres, e.g. the Dodge);
 `true` forces the model's wheels.
+
+## Credits (licences)
+- Tree GN by TechArtBGN (https://sketchfab.com/3d-models/tree-gn-40da979cb23f492583ec89c4196cff4e), CC-BY-4.0. Credit is required: keep this line and show it in the game credits.
+- Textures and HDRI: ambientCG.com (CC0).

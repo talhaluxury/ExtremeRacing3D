@@ -65,7 +65,16 @@ func show_results(title: String, lines: PackedStringArray, footer: String) -> vo
     _footer.text = footer
     _root.modulate.a = 0.0
     _root.visible = true
-    create_tween().tween_property(_root, "modulate:a", 1.0, 0.45)
+    _title.add_theme_color_override("font_color", UITheme.ACCENT)
+    _title.pivot_offset = _title.size * 0.5
+    _title.scale = Vector2(1.6, 1.6)
+    _body.visible_ratio = 0.0
+    _footer.modulate.a = 0.0
+    var tw := create_tween()
+    tw.tween_property(_root, "modulate:a", 1.0, 0.35)
+    tw.parallel().tween_property(_title, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    tw.tween_property(_body, "visible_ratio", 1.0, 0.2 + 0.18 * lines.size())
+    tw.tween_property(_footer, "modulate:a", 1.0, 0.35)
 
 
 func _label(parent: Control, font_size: int) -> Label:

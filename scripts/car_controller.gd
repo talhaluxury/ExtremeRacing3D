@@ -37,6 +37,8 @@ var drift := DriftSystem.new()
 
 var _wheels: Array[VehicleWheel3D] = []
 var _wheel_visuals: Array[Node3D] = []
+var _model_wheels: Array[Dictionary] = []   # imported wheel parts that spin / steer
+var _model_spin: float = 0.0
 var _tail_mats: Array[StandardMaterial3D] = []
 var _body_visual: Node3D
 var tire_mult: float = 1.0
@@ -98,6 +100,7 @@ func _physics_process(delta: float) -> void:
     forward_speed = linear_velocity.dot(fwd)
     var spd := linear_velocity.length()
     speed_kmh = spd * 3.6
+    _animate_model_wheels(delta)
 
     # A sudden speed drop in one physics tick means we hit something.
     if _prev_speed - spd > 4.0:
@@ -609,6 +612,7 @@ func _try_load_glb() -> void:
     if has_wheels:
         for v in _wheel_visuals:
             v.queue_free()
+        _rig_model_wheels(inst)
     print("car %s model %s wheels_in_model=%s" % [str(data["id"]), path, str(has_wheels)])
 
 
@@ -664,3 +668,95 @@ func _glb_bounds(n: Node, xf: Transform3D) -> AABB:
                 out = sub if not have else out.merge(sub)
                 have = true
     return out
+
+
+# ------------------------------------------------- imported wheel animation
+
+## Mesh bounds of a node's subtree, in that node's own space.
+func _sub_aabb(n: Node, xf: Transform3D) -> AABB:
+    var out := AABB()
+    var first := true
+    if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+        out = xf * (n as MeshInstance3D).mesh.get_aabb()
+        first = false
+    for c in n.get_children():
+        var t := xf
+        if c is Node3D:
+            t = xf * (c as Node3D).transform
+        var b := _sub_aabb(c, t)
+        if b.size == Vector3.ZERO:
+            continue
+        out = b if first else out.merge(b)
+        first = false
+    return out
+
+
+func _collect_wheel_parts(n: Node, out: Array[Node3D]) -> void:
+    for c in n.get_children():
+        var nm := c.name.to_lower()
+        if c is Node3D and (nm.contains("wheel") or nm.contains("tire") or nm.contains("tyre")):
+            var box := _sub_aabb(c, Transform3D.IDENTITY)
+            var pbox := (c as Node3D).transform * box
+            var sz := pbox.size
+            var big := maxf(sz.x, maxf(sz.y, sz.z))
+            var real := big * (c as Node3D).get_parent().global_basis.get_scale().x
+            if box.size != Vector3.ZERO and real < 1.1 and real > 0.3:
+                out.append(c as Node3D)
+                continue
+        _collect_wheel_parts(c, out)
+
+
+## Puts each imported wheel under a pivot at its centre so it can turn
+## around its own axle (and steer, for the front pair). Skips quietly when the
+## model does not look like four ordinary wheels.
+func _rig_model_wheels(inst: Node3D) -> void:
+    var parts: Array[Node3D] = []
+    _collect_wheel_parts(inst, parts)
+    if parts.size() < 4 or parts.size() > 8:
+        return
+    for w in parts:
+        var parent := w.get_parent() as Node3D
+        var box := _sub_aabb(w, Transform3D.IDENTITY)
+        var pbox := w.transform * box
+        var c := pbox.get_center()
+        var sz := pbox.size
+        var axis := Vector3.RIGHT
+        var lo := sz.x
+        if sz.y < lo:
+            axis = Vector3.UP
+            lo = sz.y
+        if sz.z < lo:
+            axis = Vector3.BACK
+        var pivot := Node3D.new()
+        pivot.name = "WheelPivot"
+        parent.add_child(pivot)
+        pivot.transform = Transform3D(Basis(), c)
+        parent.remove_child(w)
+        pivot.add_child(w)
+        w.transform = Transform3D(Basis(), -c) * w.transform
+        var in_car := global_transform.affine_inverse() * pivot.global_transform
+        var f := Vector3(0.0, 0.0, -1.0)
+        var axle_car := in_car.basis * axis
+        var sgn := 1.0 if axle_car.dot(Vector3.UP.cross(f)) >= 0.0 else -1.0
+        var radius := clampf(maxf(sz.x, maxf(sz.y, sz.z)) * 0.5 * parent.global_basis.get_scale().x, 0.25, 0.6)
+        _model_wheels.append({
+            "pivot": pivot, "center": c, "axis": axis, "sign": sgn,
+            "front": in_car.origin.z < 0.0, "radius": radius,
+        })
+
+
+func _animate_model_wheels(delta: float) -> void:
+    if _model_wheels.is_empty():
+        return
+    var steer_a := steering
+    for d in _model_wheels:
+        var pivot: Node3D = d["pivot"]
+        if not is_instance_valid(pivot):
+            continue
+        var spin_axis: Vector3 = d["axis"]
+        d["spin"] = float(d.get("spin", 0.0)) + forward_speed / float(d["radius"]) * delta * float(d["sign"])
+        var rot := Basis()
+        if bool(d["front"]):
+            rot = Basis(Vector3.UP, steer_a)
+        rot = rot * Basis(spin_axis, fposmod(float(d["spin"]), TAU))
+        pivot.transform = Transform3D(rot, d["center"])

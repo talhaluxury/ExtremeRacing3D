@@ -42,6 +42,7 @@ func _ready() -> void:
     _mirror = UiKit.button(right, "", _toggle_mirror)
     _wheel = UiKit.button(right, "", _toggle_wheel)
 
+    UiKit.button(box, "CREDITS", _show_credits)
     var note := UiKit.label(box, "Tilt: hold the phone the way you drive; it calibrates at the race start.\nIf it steers the wrong way, switch TILT DIRECTION.", 20, Color(0.7, 0.7, 0.75))
     note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _refresh()
@@ -125,3 +126,37 @@ func _toggle_wheel() -> void:
 func _toggle_mirror() -> void:
     GameManager.toggle_touch_mirror()
     _refresh()
+
+
+func _show_credits() -> void:
+    var layer := CanvasLayer.new()
+    layer.layer = 60
+    var root := Control.new()
+    root.theme = UITheme.get_theme()
+    root.set_anchors_preset(Control.PRESET_FULL_RECT)
+    layer.add_child(root)
+    var dim := ColorRect.new()
+    dim.color = Color(0, 0, 0, 0.8)
+    dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+    root.add_child(dim)
+    var center := CenterContainer.new()
+    center.set_anchors_preset(Control.PRESET_FULL_RECT)
+    root.add_child(center)
+    var panel := PanelContainer.new()
+    center.add_child(panel)
+    var m := MarginContainer.new()
+    for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+        m.add_theme_constant_override(side, 28)
+    panel.add_child(m)
+    var b := VBoxContainer.new()
+    b.add_theme_constant_override("separation", 12)
+    m.add_child(b)
+    var t := UiKit.label(b, "CREDITS", 40, UITheme.ACCENT)
+    t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    var body := UiKit.label(b, CREDITS_TEXT, 22, UITheme.TEXT)
+    body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    UiKit.button(b, "CLOSE", func() -> void: layer.queue_free())
+    add_child(layer)
+
+
+const CREDITS_TEXT := "Tree GN by TechArtBGN (Sketchfab), CC-BY-4.0\nTextures and sky: ambientCG.com (CC0)\nCar models: see the Sketchfab authors listed in ASSETS_GUIDE.md\nMade with Godot Engine 4"

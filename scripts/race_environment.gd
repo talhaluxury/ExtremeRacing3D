@@ -54,7 +54,7 @@ const PRESETS := [
         "sky_horizon": Color(0.95, 0.85, 0.70),
         "ground": Color(0.55, 0.42, 0.30),
         "fog": Color(0.92, 0.82, 0.65),
-        "fog_density": 0.0012,
+        "fog_density": 0.0006,
         "sun_rot": Vector3(-55.0, 40.0, 0.0),
         "sun_color": Color(1.0, 0.92, 0.78),
         "sun_energy": 1.4,

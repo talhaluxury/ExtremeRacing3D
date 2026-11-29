@@ -3,7 +3,7 @@ extends Control
 ## Small track map in the corner of the HUD: road outline, the player (yellow)
 ## and the AI cars (red).
 
-const SIZE := 170.0
+const SIZE := 140.0
 
 var track: TrackBuilder
 var cars: Array[CarController] = []
@@ -24,8 +24,8 @@ func setup(t: TrackBuilder, all_cars: Array[CarController], p: CarController) ->
     anchor_right = 1.0
     offset_left = -SIZE - 24.0
     offset_right = -24.0
-    offset_top = 135.0
-    offset_bottom = 135.0 + SIZE
+    offset_top = 120.0
+    offset_bottom = 120.0 + SIZE
     var extent := 1.0
     for i in range(0, track.count, 4):
         var v := Vector2(track.points[i].x, track.points[i].z)
@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-    draw_circle(Vector2(SIZE * 0.5, SIZE * 0.5), SIZE * 0.5, Color(0, 0, 0, 0.45))
+    draw_circle(Vector2(SIZE * 0.5, SIZE * 0.5), SIZE * 0.5, Color(0.03, 0.03, 0.05, 0.78))
     if _pts.size() < 2:
         return
     var mapped := PackedVector2Array()
