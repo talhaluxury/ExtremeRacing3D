@@ -63,7 +63,9 @@ func show_results(title: String, lines: PackedStringArray, footer: String) -> vo
     _title.text = title
     _body.text = "\n".join(lines)
     _footer.text = footer
+    _root.modulate.a = 0.0
     _root.visible = true
+    create_tween().tween_property(_root, "modulate:a", 1.0, 0.45)
 
 
 func _label(parent: Control, font_size: int) -> Label:

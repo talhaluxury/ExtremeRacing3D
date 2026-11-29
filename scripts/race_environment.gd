@@ -105,6 +105,12 @@ func build(preset_index: int) -> void:
     sky_mat.ground_horizon_color = p["sky_horizon"]
     sky_mat.ground_bottom_color = p["ground"]
     sky.sky_material = sky_mat
+    var hdri := TexLib.sky_texture()
+    if hdri != null and not dusk:
+        # photo sky for the daytime tracks (also lights and reflects on the cars)
+        var pano := PanoramaSkyMaterial.new()
+        pano.panorama = hdri
+        sky.sky_material = pano
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
     if p.has("ambient_color"):

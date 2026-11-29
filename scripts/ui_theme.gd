@@ -27,7 +27,7 @@ static func apply(tree: SceneTree) -> void:
 
 ## "Frosted glass" nine-patch drawn in code: soft vertical gradient, a bright
 ## rim, a thin inner highlight and a glossy top half. Stretches to any size.
-static func glass(top: Color, bottom: Color, rim: Color, gloss: float, radius: float = 20.0, margins: Vector4 = Vector4(22, 12, 22, 12)) -> StyleBoxTexture:
+static func glass(top: Color, bottom: Color, rim: Color, gloss: float, radius: float = 20.0, margins: Vector4 = Vector4(22, 12, 22, 12), tex: float = 24.0) -> StyleBoxTexture:
     var n := 64
     var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
     var c := float(n) * 0.5
@@ -53,10 +53,10 @@ static func glass(top: Color, bottom: Color, rim: Color, gloss: float, radius: f
             img.set_pixel(x, y, col)
     var sb := StyleBoxTexture.new()
     sb.texture = ImageTexture.create_from_image(img)
-    sb.texture_margin_left = 24.0
-    sb.texture_margin_right = 24.0
-    sb.texture_margin_top = 24.0
-    sb.texture_margin_bottom = 24.0
+    sb.texture_margin_left = tex
+    sb.texture_margin_right = tex
+    sb.texture_margin_top = tex
+    sb.texture_margin_bottom = tex
     sb.content_margin_left = margins.x
     sb.content_margin_top = margins.y
     sb.content_margin_right = margins.z
@@ -102,18 +102,18 @@ static func _build() -> Theme:
     t.set_color("font_color", "Label", TEXT)
 
     # Progress bar
-    var bg := glass(Color(0.2, 0.2, 0.23, 0.8), Color(0.08, 0.08, 0.1, 0.8), Color(1, 1, 1, 0.2), 0.0, 20.0, Vector4(6, 4, 6, 4))
+    var bg := glass(Color(0.2, 0.2, 0.23, 0.8), Color(0.08, 0.08, 0.1, 0.8), Color(1, 1, 1, 0.2), 0.0, 6.0, Vector4(2, 2, 2, 2), 8.0)
     t.set_stylebox("background", "ProgressBar", bg)
-    var fill := glass(Color(1.0, 0.35, 0.33, 1.0), Color(0.6, 0.02, 0.06, 1.0), Color(1, 1, 1, 0.45), 0.34, 20.0, Vector4(6, 4, 6, 4))
+    var fill := glass(Color(1.0, 0.35, 0.33, 1.0), Color(0.6, 0.02, 0.06, 1.0), Color(1, 1, 1, 0.45), 0.34, 6.0, Vector4(2, 2, 2, 2), 8.0)
     t.set_stylebox("fill", "ProgressBar", fill)
     t.set_color("font_color", "ProgressBar", white)
 
     # Sliders and scroll bars
-    var slider := glass(Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.05), Color(1, 1, 1, 0.3), 0.0, 20.0, Vector4(4, 5, 4, 5))
+    var slider := glass(Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.05), Color(1, 1, 1, 0.3), 0.0, 6.0, Vector4(2, 3, 2, 3), 8.0)
     t.set_stylebox("slider", "HSlider", slider)
     t.set_stylebox("grabber_area", "HSlider", fill)
     t.set_stylebox("grabber_area_highlight", "HSlider", fill)
-    var grab := glass(Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.2), Color(1, 1, 1, 0.5), 0.1, 20.0, Vector4(4, 4, 4, 4))
+    var grab := glass(Color(1, 1, 1, 0.35), Color(1, 1, 1, 0.2), Color(1, 1, 1, 0.5), 0.1, 6.0, Vector4(2, 2, 2, 2), 8.0)
     t.set_stylebox("grabber", "VScrollBar", grab)
     t.set_stylebox("grabber_highlight", "VScrollBar", grab)
     t.set_stylebox("grabber_pressed", "VScrollBar", fill)

@@ -5,6 +5,7 @@ extends Node3D
 
 const SAMPLES := 480
 const ROAD_WIDTH := 18.0
+const ROAD_GRAIN_GAIN := 2.4             # brightens the road when the asphalt grain is multiplied in
 const WALL_HEIGHT := 1.2
 const WALL_THICKNESS := 0.6
 const TUNNEL_HEIGHT := 7.0
@@ -109,6 +110,7 @@ func _right(i: int) -> Vector3:
 func _road_vertex(st: SurfaceTool, p: Vector3, uv: Vector2) -> void:
     st.set_normal(Vector3.UP)
     st.set_uv(uv)
+    st.set_uv2(Vector2(uv.x * ROAD_WIDTH / 3.0, uv.y * ROAD_WIDTH / 3.0))   # asphalt grain: 1 tile per 3 m
     st.add_vertex(p)
 
 
@@ -145,6 +147,14 @@ func _build_road() -> void:
     mat.roughness = 0.85
     mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+    if TexLib.has("asphalt"):
+        # photo asphalt grain multiplied over the painted lane markings
+        var grain := load(TexLib.DIR + "asphalt/color.jpg") as Texture2D
+        mat.detail_enabled = true
+        mat.detail_albedo = grain
+        mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+        mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+        mat.albedo_color = Color(ROAD_GRAIN_GAIN, ROAD_GRAIN_GAIN, ROAD_GRAIN_GAIN)
 
     var mi := MeshInstance3D.new()
     mi.mesh = mesh
@@ -262,12 +272,20 @@ func _build_ground() -> void:
         sea_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         add_child(sea_mi)
     pm.size = Vector2(ground_size, ground_size)
-    var mat := StandardMaterial3D.new()
-    mat.albedo_texture = _make_grass_texture()
-    var uv := ground_size * 0.15
-    mat.uv1_scale = Vector3(uv, uv, 1.0)
-    mat.roughness = 1.0
-    mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+    var mat: StandardMaterial3D = null
+    var base_col: Color = theme["ground_base"]
+    if str(theme["scenery"]) == "pine":
+        mat = TexLib.material("grass", Color(1, 1, 1), ground_size / 5.0)
+    else:
+        var tint := Color(1, 1, 1).lerp(Color(minf(base_col.r * 1.8, 1.0), minf(base_col.g * 1.8, 1.0), minf(base_col.b * 1.8, 1.0)), 0.7)
+        mat = TexLib.material("ground", tint, ground_size / 5.0)
+    if mat == null:
+        mat = StandardMaterial3D.new()
+        mat.albedo_texture = _make_grass_texture()
+        var uv := ground_size * 0.15
+        mat.uv1_scale = Vector3(uv, uv, 1.0)
+        mat.roughness = 1.0
+        mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
     var mi := MeshInstance3D.new()
     mi.mesh = pm
     mi.material_override = mat
@@ -645,9 +663,12 @@ func _add_chunked(mesh: Mesh, mat: Material, items: Array, view_end: float) -> v
 
 
 func _build_mountains() -> void:
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = theme["mountain"]
-    mat.roughness = 1.0
+    var mcol: Color = theme["mountain"]
+    var mat: StandardMaterial3D = TexLib.material("rock", Color(minf(mcol.r * 1.7, 1.0), minf(mcol.g * 1.7, 1.0), minf(mcol.b * 1.7, 1.0)), 1.0 / 90.0, true)
+    if mat == null:
+        mat = StandardMaterial3D.new()
+        mat.albedo_color = mcol
+        mat.roughness = 1.0
     var n_mt := int(theme["mountains"])
     for k in n_mt:
         var ang := TAU * float(k) / float(n_mt) + _rng.randf_range(-0.15, 0.15)

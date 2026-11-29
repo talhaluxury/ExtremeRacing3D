@@ -24,14 +24,14 @@ func _ready() -> void:
     _layout()
 
 
-func _disc(radius: float, alpha: float) -> GradientTexture2D:
+func _disc(radius: float, alpha: float, tint: Color = Color(1, 1, 1)) -> GradientTexture2D:
     var g := Gradient.new()
     g.offsets = PackedFloat32Array([0.0, 0.88, 0.93, 1.0])
     g.colors = PackedColorArray([
-        Color(1, 1, 1, alpha * 0.6),
-        Color(1, 1, 1, alpha * 0.6),
-        Color(1, 1, 1, alpha),
-        Color(1, 1, 1, 0.0),
+        Color(tint.r, tint.g, tint.b, alpha * 0.5),
+        Color(tint.r, tint.g, tint.b, alpha * 0.5),
+        Color(tint.r, tint.g, tint.b, alpha),
+        Color(tint.r, tint.g, tint.b, 0.0),
     ])
     var t := GradientTexture2D.new()
     t.gradient = g
@@ -45,15 +45,15 @@ func _disc(radius: float, alpha: float) -> GradientTexture2D:
 
 func _add(action: String, text: String, anchor: Vector2, offset: Vector2, radius: float, passby: bool) -> void:
     # user layout: button size, and left-handed mirror for the bottom (driving) buttons only
-    radius *= GameManager.touch_scale
-    offset *= GameManager.touch_scale
+    radius *= GameManager.touch_scale * 0.85
+    offset *= GameManager.touch_scale * 0.88
     if GameManager.touch_mirror and anchor.y > 0.5:
         anchor.x = 1.0 - anchor.x
         offset.x = -offset.x
     var btn := TouchScreenButton.new()
     btn.action = action
-    btn.texture_normal = _disc(radius, 0.25)
-    btn.texture_pressed = _disc(radius, 0.55)
+    btn.texture_normal = _disc(radius, 0.22)
+    btn.texture_pressed = _disc(radius, 0.7, Color(1.0, 0.25, 0.25))
     var shape := CircleShape2D.new()
     shape.radius = radius
     btn.shape = shape
@@ -66,7 +66,9 @@ func _add(action: String, text: String, anchor: Vector2, offset: Vector2, radius
     label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     label.add_theme_font_size_override("font_size", int(radius * 0.45))
-    label.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
+    label.add_theme_color_override("font_color", Color(1, 1, 1, 0.92))
+    label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+    label.add_theme_constant_override("outline_size", 4)
     btn.add_child(label)
 
     add_child(btn)

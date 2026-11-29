@@ -73,7 +73,7 @@ static func build_stage(parent: Node3D) -> void:
     wm.cap_bottom = false
     wall.mesh = wm
     var wmat := StandardMaterial3D.new()
-    wmat.albedo_color = Color(0.07, 0.07, 0.085)
+    wmat.albedo_color = Color(0.13, 0.13, 0.15)
     wmat.roughness = 0.9
     wmat.cull_mode = BaseMaterial3D.CULL_FRONT
     wall.material_override = wmat
@@ -85,7 +85,7 @@ static func build_stage(parent: Node3D) -> void:
     strip_mat.albedo_color = Color(1, 1, 1)
     strip_mat.emission_enabled = true
     strip_mat.emission = Color(1, 1, 1)
-    strip_mat.emission_energy_multiplier = 3.0
+    strip_mat.emission_energy_multiplier = 1.6
     strip_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     for i in 10:
         var a := float(i) / 10.0 * TAU
@@ -107,12 +107,34 @@ static func build_stage(parent: Node3D) -> void:
     cyl.radial_segments = 48
     floor_mi.mesh = cyl
     var fm := StandardMaterial3D.new()
-    fm.albedo_color = Color(0.05, 0.05, 0.06)
-    fm.metallic = 0.75
-    fm.roughness = 0.22
+    fm.albedo_color = Color(0.17, 0.17, 0.19)
+    fm.metallic = 0.35
+    fm.roughness = 0.38
     floor_mi.material_override = fm
     floor_mi.position = Vector3(0, -0.05, 0)
     parent.add_child(floor_mi)
+
+    # soft contact shadow so the car sits on the floor
+    var sg := Gradient.new()
+    sg.set_color(0, Color(0, 0, 0, 0.75))
+    sg.set_color(1, Color(0, 0, 0, 0.0))
+    var st := GradientTexture2D.new()
+    st.gradient = sg
+    st.fill = GradientTexture2D.FILL_RADIAL
+    st.fill_from = Vector2(0.5, 0.5)
+    st.fill_to = Vector2(1.0, 0.5)
+    var blob := MeshInstance3D.new()
+    var qm := QuadMesh.new()
+    qm.size = Vector2(3.4, 6.6)
+    qm.orientation = PlaneMesh.FACE_Y
+    blob.mesh = qm
+    var bm2 := StandardMaterial3D.new()
+    bm2.albedo_texture = st
+    bm2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    bm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    blob.material_override = bm2
+    blob.position = Vector3(0, 0.03, 0)
+    parent.add_child(blob)
 
     # reflections of the room on floor and paint
     var probe := ReflectionProbe.new()

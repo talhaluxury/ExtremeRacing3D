@@ -6,7 +6,7 @@ assistant (no Godot, no phone in its workspace) - every phase is a build for the
 | Phase | Content | State |
 |---|---|---|
 | 17 | Black / graphite / red glass theme, studio showroom (reflections, no ring), new main menu layout, garage in the same showroom, loading overlay with real stages, fades | done (needs phone test) |
-| 18 | Racing HUD redesign (digital speedometer, glass panels, compact controls), grid + countdown lights, results presentation, button animations | next |
+| 18 | Racing HUD (glass info panel, nitro bar, digital speedometer + gear, animated countdown), smaller touch buttons, results fade | done (needs phone test) |
 | 19 | Environments: road and ground textures (CC0 ambientCG / Poly Haven files added by the user), bridges, mountains, city detail | needs textures from the user |
 | 20 | Cars: wheel spin and steering for imported wheels, suspension, brake lights for imported models, LOD, quality presets | after cars are tested |
 
