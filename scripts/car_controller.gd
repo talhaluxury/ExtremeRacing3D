@@ -39,6 +39,7 @@ var _wheels: Array[VehicleWheel3D] = []
 var _wheel_visuals: Array[Node3D] = []
 var _model_wheels: Array[Dictionary] = []   # imported wheel parts that spin / steer
 var _model_spin: float = 0.0
+var use_model: bool = true
 var _tail_mats: Array[StandardMaterial3D] = []
 var _body_visual: Node3D
 var tire_mult: float = 1.0
@@ -589,6 +590,8 @@ func _find_model_path() -> String:
 
 
 func _try_load_glb() -> void:
+    if not use_model:
+        return
     var path := _find_model_path()
     if path == "":
         return

@@ -4,7 +4,7 @@ extends Node3D
 ## barrier walls, ground, trees, distant mountains and a start line.
 
 const SAMPLES := 480
-const ROAD_WIDTH := 18.0
+const ROAD_WIDTH := 26.0
 const USE_ROAD_PHOTO := false            # needs a plain asphalt texture (no painted lines)
 const ROAD_GRAIN_GAIN := 2.4             # brightens the road when the asphalt grain is multiplied in
 const WALL_HEIGHT := 1.2
@@ -340,7 +340,7 @@ func _build_trees() -> void:
 
 
 const HERO_TREE := "res://assets/props/tree_gn.glb"
-const HERO_COUNTS := [5, 9, 14]
+const HERO_COUNTS := [3, 5, 8]
 
 
 ## A few detailed photo-style trees (about 22k triangles each, so only a handful,

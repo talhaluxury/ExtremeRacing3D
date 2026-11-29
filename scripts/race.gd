@@ -175,7 +175,7 @@ func _setup_race() -> void:
         var is_player := (s == player_slot)
         var row := s >> 1
         var start_idx := track.count - 4 - row * 4
-        var lateral := -4.0 if s % 2 == 0 else 4.0
+        var lateral := -5.5 if s % 2 == 0 else 5.5
 
         var data: Dictionary = _slots[s]["data"]
         if is_player:
@@ -185,6 +185,7 @@ func _setup_race() -> void:
 
         var car := CarController.new()
         car.setup(data)
+        car.use_model = is_player or GameManager.graphics_quality >= 2   # AI cars use the light body on LOW/MEDIUM
         car.transform = track.grid_transform(start_idx, lateral)
         add_child(car)
         _all_cars.append(car)

@@ -59,7 +59,12 @@ func _ready() -> void:
     bg.color = UITheme.BG
     bg.set_anchors_preset(Control.PRESET_FULL_RECT)
     root.add_child(bg)
+    _add_asphalt_bg(root)
     UITheme.backdrop(root)
+    var car_art := CarArt.new()
+    car_art.set_anchors_preset(Control.PRESET_FULL_RECT)
+    car_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(car_art)
 
     var track_name: String = GameManager.TRACK_NAMES[GameManager.track_index]
     var car_name := str(GameManager.get_car_data()["name"]).to_upper()
@@ -139,3 +144,62 @@ func _close() -> void:
     if instance == self:
         instance = null
     queue_free()
+
+
+## Dark asphalt photo behind the loading screen (if the texture is installed).
+func _add_asphalt_bg(root: Control) -> void:
+    var path := TexLib.DIR + "asphalt/color.jpg"
+    if ResourceLoader.exists(path):
+        var tex := load(path) as Texture2D
+        if tex != null:
+            var tr := TextureRect.new()
+            tr.texture = tex
+            tr.stretch_mode = TextureRect.STRETCH_TILE
+            tr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+            tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+            tr.modulate = Color(0.32, 0.32, 0.36, 1.0)
+            tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+            root.add_child(tr)
+    var shade := TextureRect.new()
+    var g := Gradient.new()
+    g.colors = PackedColorArray([Color(0.02, 0.02, 0.03, 0.92), Color(0.02, 0.02, 0.03, 0.35), Color(0.02, 0.02, 0.03, 0.9)])
+    g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+    var gt := GradientTexture2D.new()
+    gt.gradient = g
+    gt.fill_from = Vector2(0, 0)
+    gt.fill_to = Vector2(1, 0.15)
+    shade.texture = gt
+    shade.stretch_mode = TextureRect.STRETCH_SCALE
+    shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(shade)
+
+
+## Drawn sports-car side silhouette with a red under-glow (right side of the screen).
+class CarArt extends Control:
+    const BODY := [
+        Vector2(0.00, 0.64), Vector2(0.02, 0.54), Vector2(0.12, 0.49), Vector2(0.26, 0.45),
+        Vector2(0.36, 0.30), Vector2(0.50, 0.19), Vector2(0.66, 0.18), Vector2(0.76, 0.30),
+        Vector2(0.90, 0.40), Vector2(0.98, 0.50), Vector2(1.00, 0.64), Vector2(0.94, 0.70),
+        Vector2(0.06, 0.70),
+    ]
+
+    func _draw() -> void:
+        var w := minf(size.x * 0.62, 1100.0)
+        var h := w * 0.42
+        var o := Vector2(size.x - w - size.x * 0.04, size.y * 0.5 - h * 0.45)
+        draw_set_transform(o, 0.0, Vector2.ONE)
+        for k in 6:
+            var a := 0.07 - 0.01 * float(k)
+            draw_rect(Rect2(w * (0.04 + 0.02 * k), h * 0.70, w * (0.92 - 0.04 * k), h * 0.06), Color(0.9, 0.08, 0.1, maxf(a, 0.01)))
+        var pts := PackedVector2Array()
+        for p: Vector2 in BODY:
+            pts.append(Vector2(p.x * w, p.y * h))
+        draw_colored_polygon(pts, Color(0.07, 0.07, 0.09, 0.96))
+        draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.86, 0.07, 0.10, 0.9), 3.0, true)
+        draw_line(Vector2(0.30 * w, 0.46 * h), Vector2(0.80 * w, 0.46 * h), Color(1, 1, 1, 0.25), 2.0)
+        for wx: float in [0.22, 0.79]:
+            var c := Vector2(wx * w, 0.68 * h)
+            draw_circle(c, 0.10 * w * 0.55 + 2.0, Color(0.02, 0.02, 0.03))
+            draw_arc(c, 0.10 * w * 0.5, 0.0, TAU, 32, Color(0.75, 0.75, 0.8, 0.9), 3.0, true)
+            draw_circle(c, 0.10 * w * 0.18, Color(0.86, 0.07, 0.10))
