@@ -42,7 +42,7 @@ var _model_wheels: Array[Dictionary] = []   # imported wheel parts that spin / s
 var _model_spin: float = 0.0
 var use_model: bool = true
 var damage: float = 0.0          # 0 = new, 1 = wrecked
-var _smoke: CPUParticles3D
+var _dmg_smoke: CPUParticles3D
 var _tail_mats: Array[StandardMaterial3D] = []
 var _body_visual: Node3D
 var tire_mult: float = 1.0
@@ -807,30 +807,30 @@ func _crash_sparks(intensity: float) -> void:
 ## side; smoke (and fire when badly hurt) comes out of the front.
 func add_damage(intensity: float) -> void:
     damage = minf(1.0, damage + intensity * 0.16)
-    _update_smoke()
+    _update_damage_smoke()
 
 
 func repair(amount: float = 1.0) -> void:
     damage = maxf(0.0, damage - amount)
-    _update_smoke()
+    _update_damage_smoke()
 
 
-func _update_smoke() -> void:
+func _update_damage_smoke() -> void:
     if damage < 0.3:
-        if _smoke != null:
-            _smoke.emitting = false
+        if _dmg_smoke != null:
+            _dmg_smoke.emitting = false
         return
-    if _smoke == null:
-        _smoke = CPUParticles3D.new()
-        _smoke.position = Vector3(0.0, 0.8, -1.4)
-        _smoke.lifetime = 1.4
-        _smoke.direction = Vector3.UP
-        _smoke.spread = 18.0
-        _smoke.initial_velocity_min = 1.2
-        _smoke.initial_velocity_max = 2.4
-        _smoke.gravity = Vector3(0, 0.6, 0)
-        _smoke.scale_amount_min = 0.5
-        _smoke.scale_amount_max = 1.1
+    if _dmg_smoke == null:
+        _dmg_smoke = CPUParticles3D.new()
+        _dmg_smoke.position = Vector3(0.0, 0.8, -1.4)
+        _dmg_smoke.lifetime = 1.4
+        _dmg_smoke.direction = Vector3.UP
+        _dmg_smoke.spread = 18.0
+        _dmg_smoke.initial_velocity_min = 1.2
+        _dmg_smoke.initial_velocity_max = 2.4
+        _dmg_smoke.gravity = Vector3(0, 0.6, 0)
+        _dmg_smoke.scale_amount_min = 0.5
+        _dmg_smoke.scale_amount_max = 1.1
         var m := SphereMesh.new()
         m.radius = 0.5
         m.height = 1.0
@@ -841,9 +841,9 @@ func _update_smoke() -> void:
         mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
         mat.albedo_color = Color(0.25, 0.25, 0.25, 0.55)
         m.material = mat
-        _smoke.mesh = m
-        add_child(_smoke)
-    _smoke.emitting = true
-    _smoke.amount = int(6 + 14 * damage)
-    var mm := (_smoke.mesh as SphereMesh).material as StandardMaterial3D
+        _dmg_smoke.mesh = m
+        add_child(_dmg_smoke)
+    _dmg_smoke.emitting = true
+    _dmg_smoke.amount = int(6 + 14 * damage)
+    var mm := (_dmg_smoke.mesh as SphereMesh).material as StandardMaterial3D
     mm.albedo_color = Color(0.1, 0.1, 0.1, 0.6) if damage < 0.75 else Color(0.9, 0.35, 0.1, 0.7)
