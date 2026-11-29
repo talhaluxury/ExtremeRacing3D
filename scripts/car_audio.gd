@@ -13,6 +13,7 @@ var is_player: bool = true
 var _engine = null     # AudioStreamPlayer (player) or AudioStreamPlayer3D (AI)
 var _screech: AudioStreamPlayer
 var _nitro: AudioStreamPlayer
+var _wind: AudioStreamPlayer
 var _rpm: float = IDLE_RPM
 var _gear: int = 0
 
@@ -29,6 +30,9 @@ func _ready() -> void:
         _nitro = AudioStreamPlayer.new()
         _nitro.bus = &"SFX"
         add_child(_nitro)
+        _wind = AudioStreamPlayer.new()
+        _wind.bus = &"SFX"
+        add_child(_wind)
     else:
         var p3 := AudioStreamPlayer3D.new()
         p3.bus = &"SFX"
@@ -50,6 +54,8 @@ func _ensure_streams() -> void:
             _screech.stream = AudioManager.get_stream("screech")
         if _nitro.stream == null:
             _nitro.stream = AudioManager.get_stream("nitro")
+        if _wind.stream == null:
+            _wind.stream = AudioManager.get_stream("wind")
 
 
 func _process(delta: float) -> void:
@@ -102,6 +108,16 @@ func _process(delta: float) -> void:
             _screech.play()
         elif skid <= 0.0 and _screech.playing and _screech.volume_db < -35.0:
             _screech.stop()
+
+    # --- wind rush grows with speed
+    if _wind.stream != null:
+        var w := clampf((car.speed_kmh - 40.0) / 200.0, 0.0, 1.0)
+        _wind.volume_db = lerpf(-40.0, -9.0, w)
+        _wind.pitch_scale = 0.8 + w * 0.5
+        if w > 0.02 and not _wind.playing:
+            _wind.play()
+        elif w <= 0.02 and _wind.playing:
+            _wind.stop()
 
     # --- nitro whoosh
     if _nitro.stream != null:

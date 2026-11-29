@@ -145,6 +145,8 @@ func build(preset_index: int) -> void:
     sun.light_color = p["sun_color"]
     sun.light_energy = float(p["sun_energy"])
     sun.shadow_enabled = true
+    sun.shadow_bias = 0.08           # removes the saw-tooth shadow pattern on the walls
+    sun.shadow_normal_bias = 2.0
     sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
     add_child(sun)
 

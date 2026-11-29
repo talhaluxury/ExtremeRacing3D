@@ -163,6 +163,7 @@ func _generate_all() -> void:
         ["engine", _gen_engine],
         ["screech", _gen_screech],
         ["nitro", _gen_nitro],
+        ["wind", _gen_wind],
         ["rain", _gen_rain],
         ["crash", _gen_crash],
         ["shift", _gen_shift],
@@ -352,6 +353,18 @@ func _gen_nitro() -> AudioStreamWAV:
             x += sin(TAU * freqs[j] * t + phases[j])
         var mod := 0.85 + 0.15 * sin(TAU * 5.0 * t)
         _buf[i] = (x * 0.16 + sin(TAU * 47.0 * t) * 0.2) * mod
+    return _finish(true)
+
+
+func _gen_wind() -> AudioStreamWAV:
+    _begin(RATE)
+    var lp := 0.0
+    var lp2 := 0.0
+    for i in RATE:
+        var t := float(i) / float(RATE)
+        lp += 0.12 * ((_rng.randf() * 2.0 - 1.0) - lp)
+        lp2 += 0.03 * (lp - lp2)
+        _buf[i] = (lp * 0.5 + lp2 * 1.6) * (0.8 + 0.2 * sin(TAU * 2.0 * t))
     return _finish(true)
 
 

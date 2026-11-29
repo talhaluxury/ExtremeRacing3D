@@ -185,6 +185,7 @@ func _setup_race() -> void:
 
         var car := CarController.new()
         car.setup(data)
+        car.visual_scale = 1.65 if is_player else car.visual_scale
         car.use_model = is_player or GameManager.graphics_quality >= 2   # AI cars use the light body on LOW/MEDIUM
         car.transform = track.grid_transform(start_idx, lateral)
         add_child(car)
@@ -260,7 +261,33 @@ func _respawn_player() -> void:
     _upside_time = 0.0
 
 
+var _fps_timer: float = 0.0
+var _dyn_scale: float = 1.0
+
+
+## Dynamic resolution: if the frame rate stays low, render at a lower
+## resolution (down to 60%); if it recovers, go back up. Only in AUTO resolution.
+func _adapt_resolution(delta: float) -> void:
+    if GameManager.render_scale > 0.0:
+        return
+    _fps_timer += delta
+    if _fps_timer < 2.0:
+        return
+    _fps_timer = 0.0
+    var fps := float(Engine.get_frames_per_second())
+    var want := float(GameManager.target_fps)
+    var vp := get_viewport()
+    if fps < want * 0.72 and _dyn_scale > 0.6:
+        _dyn_scale = maxf(0.6, _dyn_scale - 0.1)
+    elif fps > want * 0.95 and _dyn_scale < 1.0:
+        _dyn_scale = minf(1.0, _dyn_scale + 0.05)
+    else:
+        return
+    vp.scaling_3d_scale = minf(_dyn_scale, 0.7 if GameManager.graphics_quality == 0 else 1.0)
+
+
 func _physics_process(delta: float) -> void:
+    _adapt_resolution(delta)
     if player_car == null or manager == null:
         return
 

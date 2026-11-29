@@ -54,6 +54,24 @@ func _load_graphics() -> void:
         touch_scale = clampf(float(cfg.get_value("controls", "touch_scale", 1.0)), 0.8, 1.25)
         touch_mirror = bool(cfg.get_value("controls", "touch_mirror", false))
         steer_wheel = bool(cfg.get_value("controls", "steer_wheel", false))
+    else:
+        graphics_quality = _detect_quality()   # first launch: pick a preset for this phone
+        _save_graphics()
+
+
+## First-run graphics preset from the CPU core count and the GPU name.
+func _detect_quality() -> int:
+    var gpu := RenderingServer.get_video_adapter_name().to_lower()
+    var cores := OS.get_processor_count()
+    var strong_gpu := false
+    for k in ["adreno (tm) 7", "adreno 7", "adreno (tm) 69", "adreno (tm) 66", "mali-g7", "mali-g8", "mali-g9", "immortalis", "apple", "nvidia", "radeon"]:
+        if gpu.contains(k):
+            strong_gpu = true
+    if strong_gpu and cores >= 8:
+        return 2
+    if cores >= 6:
+        return 1
+    return 0
 
 
 func _save_graphics() -> void:
@@ -255,6 +273,7 @@ func next_owned_car() -> int:
 
 
 func apply_quality(vp: Viewport, sun: DirectionalLight3D) -> void:
+    vp.mesh_lod_threshold = [4.0, 2.0, 1.0][graphics_quality]   # imported models drop detail sooner on weak phones
     match graphics_quality:
         0:
             vp.scaling_3d_scale = 0.7

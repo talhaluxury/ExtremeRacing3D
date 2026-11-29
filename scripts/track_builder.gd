@@ -58,6 +58,7 @@ func build() -> void:
             _build_trees()
     _build_props()
     _build_mountains()
+    _build_overpasses()
     _build_start_line()
 
 
@@ -272,7 +273,22 @@ func _build_ground() -> void:
         var sea_mat := StandardMaterial3D.new()
         sea_mat.albedo_color = Color(0.04, 0.34, 0.55)
         sea_mat.metallic = 0.3
-        sea_mat.roughness = 0.15
+        sea_mat.roughness = 0.12
+        var wave := NoiseTexture2D.new()
+        wave.noise = FastNoiseLite.new()
+        (wave.noise as FastNoiseLite).frequency = 0.02
+        wave.as_normal_map = true
+        wave.bump_strength = 6.0
+        wave.seamless = true
+        wave.width = 256
+        wave.height = 256
+        sea_mat.normal_enabled = true
+        sea_mat.normal_texture = wave
+        sea_mat.uv1_scale = Vector3(60.0, 60.0, 1.0)
+        sea_mat.rim_enabled = true
+        sea_mat.rim = 0.5
+        var sea_tw := create_tween().set_loops()
+        sea_tw.tween_property(sea_mat, "uv1_offset", Vector3(1.0, 0.6, 0.0), 40.0).from(Vector3.ZERO)
         var sea_mi := MeshInstance3D.new()
         sea_mi.mesh = sea
         sea_mi.material_override = sea_mat
@@ -824,3 +840,57 @@ func _build_start_line() -> void:
     beam.material_override = arch_mat
     beam.transform = Transform3D(basis, points[0] + Vector3.UP * 7.0)
     add_child(beam)
+
+
+# ---------------------------------------------------------------- bridges
+
+## Concrete bridges that cross over the road (cars drive underneath), with
+## pillars outside the walls. Three per lap, away from tunnels and the start.
+func _build_overpasses() -> void:
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.62, 0.62, 0.64)
+    mat.roughness = 0.9
+    var rail_mat := StandardMaterial3D.new()
+    rail_mat.albedo_color = Color(0.85, 0.08, 0.08)
+    var half := ROAD_WIDTH * 0.5 + WALL_THICKNESS + 6.0
+    var body := StaticBody3D.new()
+    add_child(body)
+    for f: float in [0.18, 0.5, 0.82]:
+        var i := int(float(SAMPLES) * f)
+        var ok := true
+        for k in range(-6, 7):
+            if _in_tunnel(posmod(i + k, SAMPLES)):
+                ok = false
+        if not ok:
+            continue
+        var basis := Basis.looking_at(tangents[i], Vector3.UP)
+        var origin := points[i]
+        var deck := MeshInstance3D.new()
+        var dm := BoxMesh.new()
+        dm.size = Vector3(half * 2.0 + 8.0, 1.4, 9.0)
+        deck.mesh = dm
+        deck.material_override = mat
+        deck.transform = Transform3D(basis, origin + Vector3.UP * 9.2)
+        add_child(deck)
+        var strip := MeshInstance3D.new()
+        var sm := BoxMesh.new()
+        sm.size = Vector3(half * 2.0 + 8.2, 0.35, 9.2)
+        strip.mesh = sm
+        strip.material_override = rail_mat
+        strip.transform = Transform3D(basis, origin + Vector3.UP * 8.35)
+        add_child(strip)
+        for side: float in [-1.0, 1.0]:
+            var pos := origin + _right(i) * side * half
+            var pillar := MeshInstance3D.new()
+            var pm := BoxMesh.new()
+            pm.size = Vector3(2.4, 9.2, 5.0)
+            pillar.mesh = pm
+            pillar.material_override = mat
+            pillar.transform = Transform3D(basis, pos + Vector3.UP * 4.6)
+            add_child(pillar)
+            var cs := CollisionShape3D.new()
+            var bs := BoxShape3D.new()
+            bs.size = pm.size
+            cs.shape = bs
+            cs.transform = pillar.transform
+            body.add_child(cs)

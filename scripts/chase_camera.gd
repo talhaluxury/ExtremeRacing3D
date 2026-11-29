@@ -6,8 +6,8 @@ extends Camera3D
 
 const VIEW_BUMPER := 2
 const VIEW_COCKPIT := 3
-const DIST := [5.8, 8.2]
-const HEIGHT := [2.2, 3.0]
+const DIST := [7.0, 9.6]
+const HEIGHT := [2.5, 3.3]
 const BASE_FOV := [68.0, 70.0, 78.0, 82.0]
 
 var target: CarController

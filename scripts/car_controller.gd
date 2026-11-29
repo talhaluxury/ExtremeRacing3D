@@ -41,6 +41,7 @@ var _wheel_visuals: Array[Node3D] = []
 var _model_wheels: Array[Dictionary] = []   # imported wheel parts that spin / steer
 var _model_spin: float = 0.0
 var use_model: bool = true
+var visual_scale: float = VISUAL_SCALE   # races set this bigger; menu and garage keep the default
 var damage: float = 0.0          # 0 = new, 1 = wrecked
 var _dmg_smoke: CPUParticles3D
 var _tail_mats: Array[StandardMaterial3D] = []
@@ -655,7 +656,7 @@ func _fit_glb(inst: Node3D) -> void:
         yaw = PI * 0.5
     yaw += PI + deg_to_rad(float(data.get("glb_rotation_y", 0.0)))
     var long_len := maxf(box.size.x, box.size.z)
-    var k := float(data["length"]) / long_len * float(data.get("glb_scale", 1.0)) * VISUAL_SCALE
+    var k := float(data["length"]) / long_len * float(data.get("glb_scale", 1.0)) * visual_scale
     var b := Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3.ONE * k)
     var center := box.get_center()
     var bottom := Vector3(center.x, box.position.y, center.z)
@@ -829,8 +830,8 @@ func _update_damage_smoke() -> void:
         _dmg_smoke.initial_velocity_min = 1.2
         _dmg_smoke.initial_velocity_max = 2.4
         _dmg_smoke.gravity = Vector3(0, 0.6, 0)
-        _dmg_smoke.scale_amount_min = 0.5
-        _dmg_smoke.scale_amount_max = 1.1
+        _dmg_smoke.scale_amount_min = 0.15
+        _dmg_smoke.scale_amount_max = 0.4
         var m := SphereMesh.new()
         m.radius = 0.5
         m.height = 1.0
@@ -839,11 +840,11 @@ func _update_damage_smoke() -> void:
         var mat := StandardMaterial3D.new()
         mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-        mat.albedo_color = Color(0.25, 0.25, 0.25, 0.55)
+        mat.albedo_color = Color(0.25, 0.25, 0.25, 0.35)
         m.material = mat
         _dmg_smoke.mesh = m
         add_child(_dmg_smoke)
     _dmg_smoke.emitting = true
     _dmg_smoke.amount = int(6 + 14 * damage)
     var mm := (_dmg_smoke.mesh as SphereMesh).material as StandardMaterial3D
-    mm.albedo_color = Color(0.1, 0.1, 0.1, 0.6) if damage < 0.75 else Color(0.9, 0.35, 0.1, 0.7)
+    mm.albedo_color = Color(0.12, 0.12, 0.12, 0.4) if damage < 0.75 else Color(0.9, 0.35, 0.1, 0.5)
