@@ -699,7 +699,8 @@ func _collect_wheel_parts(n: Node, out: Array[Node3D]) -> void:
             var pbox := (c as Node3D).transform * box
             var sz := pbox.size
             var big := maxf(sz.x, maxf(sz.y, sz.z))
-            var real := big * (c as Node3D).get_parent().global_basis.get_scale().x
+            var par := (c as Node3D).get_parent() as Node3D
+            var real: float = big * (par.global_basis.get_scale().x if par != null else 1.0)
             if box.size != Vector3.ZERO and real < 1.1 and real > 0.3:
                 out.append(c as Node3D)
                 continue
