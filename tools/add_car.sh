@@ -6,7 +6,7 @@
 set -e
 ids="sports_coupe muscle_car luxury_sedan supercar grand_tourer electric racing_supercar hypercar"
 if [ $# -ne 2 ] || ! echo "$1" | grep -qE "^[a-z0-9_]+$"; then
-  echo "Usage: bash tools/add_car.sh <car_id> <model.glb|model.zip>"; echo "any id, e.g. audi_r8 mclaren_p1
+  echo "Usage: bash tools/add_car.sh <car_id> <model.glb|model.zip>"; echo "any id, e.g. audi_r8 mclaren_p1"; exit 1
 fi
 [ -f "$2" ] || { echo "File not found: $2"; exit 1; }
 mkdir -p assets/cars

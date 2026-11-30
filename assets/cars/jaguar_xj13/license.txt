@@ -1,0 +1,11 @@
+Model Information:
+* title:	Jaguar XJ13 1959 | www.vecarz.com
+* source:	https://sketchfab.com/3d-models/jaguar-xj13-1959-wwwvecarzcom-9bb9d242adf34ee7903cd3bd18a92247
+* author:	vecarz (https://sketchfab.com/heynic)
+
+Model License:
+* license type:	CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+* requirements:	Author must be credited. No commercial use. Modified versions must have the same license.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Jaguar XJ13 1959 | www.vecarz.com" (https://sketchfab.com/3d-models/jaguar-xj13-1959-wwwvecarzcom-9bb9d242adf34ee7903cd3bd18a92247) by vecarz (https://sketchfab.com/heynic) licensed under CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
