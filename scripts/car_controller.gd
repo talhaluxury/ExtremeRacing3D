@@ -41,6 +41,7 @@ var _wheel_visuals: Array[Node3D] = []
 var _model_wheels: Array[Dictionary] = []   # imported wheel parts that spin / steer
 var _model_spin: float = 0.0
 var use_model: bool = true
+var remote_mode: bool = false     # an online player's car: placed from network states, no driving
 var visual_scale: float = VISUAL_SCALE   # races set this bigger; menu and garage keep the default
 var damage: float = 0.0          # 0 = new, 1 = wrecked
 var _dmg_smoke: CPUParticles3D
@@ -106,6 +107,9 @@ func _physics_process(delta: float) -> void:
     var spd := linear_velocity.length()
     speed_kmh = spd * 3.6
     _animate_model_wheels(delta)
+    if remote_mode:
+        grounded_wheels = 4
+        return
 
     # A sudden speed drop in one physics tick means we hit something.
     if _prev_speed - spd > 4.0:

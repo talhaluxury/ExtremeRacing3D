@@ -1,0 +1,14 @@
+# Render "Blueprint": New + > Blueprint > pick this repo. Free plan.
+services:
+  - type: web
+    name: extreme-racing-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
+    envVars:
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

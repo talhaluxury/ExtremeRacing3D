@@ -249,10 +249,17 @@ static var CARS: Array = _available_cars()
 
 
 static func _available_cars() -> Array:
+    # Only cars with a real 3D model are shown (no blocky built-in bodies).
     var out: Array = []
     for d: Dictionary in ALL_CARS:
-        if not bool(d.get("optional", false)) or model_path(d) != "":
+        if model_path(d) != "":
             out.append(d)
+    if out.is_empty():   # no models at all: keep one built-in car so the game still runs
+        out.append(ALL_CARS[0])
+    out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x["price"]) < int(y["price"]))
+    var first: Dictionary = out[0].duplicate()
+    first["price"] = 0   # the cheapest available car is the free starter
+    out[0] = first
     return out
 
 
@@ -270,6 +277,13 @@ static func model_path(d: Dictionary) -> String:
         if ResourceLoader.exists(c):
             return c
     return ""
+
+
+static func name_of(id: String) -> String:
+    for d: Dictionary in ALL_CARS:
+        if d["id"] == id:
+            return str(d["name"]).to_upper()
+    return id.to_upper()
 
 
 static func index_of(id: String) -> int:

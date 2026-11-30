@@ -184,7 +184,11 @@ func tilt_steer() -> float:
 
 
 ## Opens the loading screen, which then opens the race.
-func start_race() -> void:
+var online: bool = false   # true during a multiplayer race
+
+
+func start_race(is_online: bool = false) -> void:
+    online = is_online
     LoadOverlay.begin(get_tree())
     get_tree().create_timer(0.15).timeout.connect(func() -> void:
         get_tree().change_scene_to_file("res://scenes/race.tscn"))

@@ -95,6 +95,7 @@ func _ready() -> void:
     _menu_button(left, "QUICK RACE", _open_quick)
     _menu_button(left, "TIME TRIAL", _open_trial)
     _menu_button(left, "FREE DRIVE", _open_free)
+    _menu_button(left, "ONLINE", _open_online)
     var mid := Control.new()
     mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -365,6 +366,10 @@ func _open_career() -> void:
 
 func _open_settings() -> void:
     get_tree().change_scene_to_file("res://scenes/settings.tscn")
+
+
+func _open_online() -> void:
+    get_tree().change_scene_to_file("res://scenes/online.tscn")
 
 
 func _open_profile() -> void:

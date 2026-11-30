@@ -70,7 +70,7 @@ func _add_event(parent: Control, i: int) -> void:
     if int(e["unlock_track"]) >= 0:
         extra.append("UNLOCKS " + TrackData.track_name(int(e["unlock_track"])))
     if str(e["unlock_car"]) != "":
-        extra.append("UNLOCKS " + str(CarData.CARS[CarData.index_of(str(e["unlock_car"]))]["name"]).to_upper())
+        extra.append("UNLOCKS " + CarData.name_of(str(e["unlock_car"])))
     if not extra.is_empty():
         line2 += "\n" + "  |  ".join(extra)
     var status := "LOCKED"

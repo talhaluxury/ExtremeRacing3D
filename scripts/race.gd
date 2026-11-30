@@ -27,6 +27,10 @@ var _all_cars: Array[CarController] = []
 
 
 var _slots: Array[Dictionary] = []
+var _player_slot: int = 0
+var _remote: Dictionary = {}     # net id -> {car, racer, pos, rot, vel, t}
+var _net_begun: bool = false
+var _net_timer: float = 0.0
 var _preloaded: Array[Resource] = []
 
 
@@ -76,18 +80,36 @@ func _ready() -> void:
 
     results = ResultsScreen.new()
     add_child(results)
-    results.retry_pressed.connect(func() -> void: get_tree().reload_current_scene())
-    results.next_pressed.connect(_on_next_track)
-    results.menu_pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+    if GameManager.online:
+        results.retry_pressed.connect(func() -> void: _leave_online(false))
+        results.next_pressed.connect(func() -> void: _leave_online(false))
+        results.menu_pressed.connect(func() -> void: _leave_online(true))
+    else:
+        results.retry_pressed.connect(func() -> void: get_tree().reload_current_scene())
+        results.next_pressed.connect(_on_next_track)
+        results.menu_pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
 
     pause_menu = PauseMenu.new()
     add_child(pause_menu)
-    pause_menu.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
-    pause_menu.menu_requested.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+    if GameManager.online:
+        pause_menu.restart_requested.connect(func() -> void: _leave_online(false))
+        pause_menu.menu_requested.connect(func() -> void: _leave_online(true))
+    else:
+        pause_menu.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
+        pause_menu.menu_requested.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
     if GameManager.tilt_enabled:
         GameManager.calibrate_tilt()
 
     await _setup_race()
+    if GameManager.online:
+        LoadOverlay.report("Waiting for other players", 1.0)
+        NetManager.send_msg({"t": "loaded"})
+        var waited := 0.0
+        while not _net_begun and waited < 60.0:
+            await get_tree().create_timer(0.1).timeout
+            waited += 0.1
+        manager.set_physics_process(true)   # (also if the server never answered)
+        _net_begun = true
     process_mode = Node.PROCESS_MODE_INHERIT
     LoadOverlay.finish()
 
@@ -99,11 +121,14 @@ func _stage(text: String, fraction: float) -> void:
 
 ## Who starts where: the player's car and the AI cars (same tier +/- one).
 func _plan_grid() -> void:
-    var mode := GameManager.mode
+    _slots.clear()
+    if GameManager.online:
+        _plan_online_grid()
+        return
     var total := 1   # solo races, no AI cars
     var player_slot := mini(2, total - 1)
+    _player_slot = player_slot
     var ai_n := 0
-    _slots.clear()
     for s in total:
         var is_player := (s == player_slot)
         var data: Dictionary
@@ -115,6 +140,27 @@ func _plan_grid() -> void:
             data["color"] = AI_COLORS[ai_n % AI_COLORS.size()]
             ai_n += 1
         _slots.append({"data": data, "player": is_player})
+
+
+## Online: one grid slot per player, in the order the server sent.
+func _plan_online_grid() -> void:
+    var i := 0
+    for pid in NetManager.race_order:
+        var id := int(pid)
+        if id == NetManager.my_id:
+            _player_slot = i
+            _slots.append({"data": GameManager.get_car_data(), "player": true})
+        else:
+            var info := NetManager.player_info(id)
+            var ci := CarData.index_of(str(info.get("car", "")))
+            var data: Dictionary = CarData.CARS[maxi(ci, 0)].duplicate()
+            var col: Array = info.get("col", [0.8, 0.1, 0.1])
+            data["color"] = Color(float(col[0]), float(col[1]), float(col[2]))
+            _slots.append({"data": data, "player": false, "net_id": id, "name": str(info.get("name", "PLAYER"))})
+        i += 1
+    if _player_slot < 0 or _slots.is_empty():   # safety: never race without yourself
+        _slots.append({"data": GameManager.get_car_data(), "player": true})
+        _player_slot = _slots.size() - 1
 
 
 ## Loads the car models (with their textures) in a background thread and shows
@@ -165,9 +211,12 @@ func _setup_race() -> void:
     AudioManager.play_music("race")
     manager.player_finished.connect(_on_player_finished)
 
-    var ai_count := 0   # no opponents: solo races
-    var total := ai_count + 1
-    var player_slot := mini(2, total - 1)
+    var total := _slots.size()
+    var player_slot := _player_slot
+    if GameManager.online:
+        manager.set_physics_process(false)   # the countdown waits for everybody (server "begin")
+        NetManager.message.connect(_on_net_message)
+        NetManager.closed.connect(_on_net_closed)
     var ai_list: Array[AIController] = []
     var ai_n := 0
 
@@ -185,8 +234,9 @@ func _setup_race() -> void:
 
         var car := CarController.new()
         car.setup(data)
-        car.visual_scale = 1.65 if is_player else car.visual_scale
-        car.use_model = is_player or GameManager.graphics_quality >= 2   # AI cars use the light body on LOW/MEDIUM
+        car.visual_scale = 1.65 if (is_player or GameManager.online) else car.visual_scale
+        # other cars use the light body on weak settings (AI on LOW/MEDIUM, online players on LOW)
+        car.use_model = is_player or GameManager.graphics_quality >= (1 if GameManager.online else 2)
         car.transform = track.grid_transform(start_idx, lateral)
         add_child(car)
         _all_cars.append(car)
@@ -204,6 +254,12 @@ func _setup_race() -> void:
             car.crashed.connect(cam.shake)
             car.crashed.connect(func(intensity: float) -> void:
                 AudioManager.play_sfx("crash", lerpf(-10.0, 0.0, intensity), randf_range(0.9, 1.1)))
+        elif GameManager.online:
+            racer_name = str(_slots[s]["name"])
+            car.ai_controlled = true
+            car.remote_mode = true
+            car.gravity_scale = 0.0
+            _add_name_tag(car, racer_name)
         else:
             racer_name = AI_NAMES[ai_n % AI_NAMES.size()]
             car.ai_controlled = true
@@ -216,7 +272,13 @@ func _setup_race() -> void:
             add_child(ai)
             ai_list.append(ai)
             ai_n += 1
-        manager.add_racer(car, ai, racer_name, is_player, start_idx)
+        var racer := manager.add_racer(car, ai, racer_name, is_player, start_idx)
+        if GameManager.online and not is_player:
+            var xf0 := car.transform
+            _remote[int(_slots[s]["net_id"])] = {
+                "car": car, "racer": racer, "pos": xf0.origin, "rot": xf0.basis.get_rotation_quaternion(),
+                "vel": Vector3.ZERO, "t": 0.0, "steer": 0.0, "got": false,
+            }
 
     for ai in ai_list:
         ai.others = _all_cars
@@ -290,6 +352,8 @@ func _physics_process(delta: float) -> void:
     _adapt_resolution(delta)
     if player_car == null or manager == null:
         return
+    if GameManager.online and _net_begun:
+        _net_tick(delta)
 
     if manager.state == RaceManager.State.COUNTDOWN and Input.is_action_just_pressed(&"accelerate"):
         _gas_press_time = manager.time_to_go()
@@ -391,8 +455,10 @@ func _show_results() -> void:
         if int(info["unlocked_track"]) >= 0:
             footer += "\nUNLOCKED: " + TrackData.track_name(int(info["unlocked_track"]))
         if str(info["unlocked_car"]) != "":
-            footer += "\nUNLOCKED CAR: " + str(CarData.CARS[CarData.index_of(str(info["unlocked_car"]))]["name"]).to_upper()
+            footer += "\nUNLOCKED CAR: " + CarData.name_of(str(info["unlocked_car"]))
         results.set_next("NEXT EVENT" if (passed and ev + 1 < CareerData.count()) else "CAREER LIST", true)
+    if GameManager.online:
+        results.set_next("BACK TO LOBBY", true)
     AudioManager.play_sfx("win" if good else "lose", -2.0)
     results.show_results(title, lines, footer)
 
@@ -408,3 +474,114 @@ func _on_next_track() -> void:
         return
     GameManager.track_index = GameManager.next_unlocked_track(GameManager.track_index)
     get_tree().reload_current_scene()
+
+
+# ------------------------------------------------------------------ online
+
+func _add_name_tag(car: CarController, nm: String) -> void:
+    var tag := Label3D.new()
+    tag.text = nm
+    tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    tag.no_depth_test = true
+    tag.fixed_size = false
+    tag.pixel_size = 0.008
+    tag.font_size = 64
+    tag.outline_size = 14
+    tag.modulate = Color(1, 1, 1)
+    tag.position = Vector3(0.0, 3.2, 0.0)
+    car.add_child(tag)
+
+
+func _on_net_message(d: Dictionary) -> void:
+    match str(d.get("t", "")):
+        "begin":
+            _net_begun = true
+            manager.set_physics_process(true)
+        "s":
+            var id := int(d["id"])
+            if not _remote.has(id):
+                return
+            var rc: Dictionary = _remote[id]
+            var p: Array = d["p"]
+            var q: Array = d["q"]
+            var v: Array = d["v"]
+            rc["pos"] = Vector3(float(p[0]), float(p[1]), float(p[2]))
+            rc["rot"] = Quaternion(float(q[0]), float(q[1]), float(q[2]), float(q[3])).normalized()
+            rc["vel"] = Vector3(float(v[0]), float(v[1]), float(v[2]))
+            rc["steer"] = float(d.get("st", 0.0))
+            rc["t"] = Time.get_ticks_msec() / 1000.0
+            if not bool(rc["got"]):
+                rc["got"] = true
+                var car: CarController = rc["car"]
+                car.reset_to(Transform3D(Basis(rc["rot"]), rc["pos"]))
+        "left":
+            _remove_remote(int(d["id"]))
+
+
+func _on_net_closed() -> void:
+    hud.show_message("CONNECTION LOST", 3.0)
+
+
+func _remove_remote(id: int) -> void:
+    if not _remote.has(id):
+        return
+    var rc: Dictionary = _remote[id]
+    _remote.erase(id)
+    var car: CarController = rc["car"]
+    var racer: RaceManager.Racer = rc["racer"]
+    manager.racers.erase(racer)
+    _all_cars.erase(car)
+    if is_instance_valid(car):
+        car.queue_free()
+
+
+var _send_accum: float = 0.0
+
+
+func _net_tick(delta: float) -> void:
+    # send my car 20 times a second
+    _send_accum += delta
+    if _send_accum >= 0.05:
+        _send_accum = 0.0
+        var xf := player_car.global_transform
+        var q := xf.basis.get_rotation_quaternion()
+        var v := player_car.linear_velocity
+        NetManager.send_msg({
+            "t": "s",
+            "p": [snappedf(xf.origin.x, 0.01), snappedf(xf.origin.y, 0.01), snappedf(xf.origin.z, 0.01)],
+            "q": [snappedf(q.x, 0.001), snappedf(q.y, 0.001), snappedf(q.z, 0.001), snappedf(q.w, 0.001)],
+            "v": [snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)],
+            "st": snappedf(player_car.steering, 0.01),
+        })
+    # move the other players' cars toward where they should be now
+    var now := Time.get_ticks_msec() / 1000.0
+    for id in _remote:
+        var rc: Dictionary = _remote[id]
+        if not bool(rc["got"]):
+            continue
+        var car: CarController = rc["car"]
+        if not is_instance_valid(car):
+            continue
+        var age := clampf(now - float(rc["t"]), 0.0, 0.3)
+        var vel: Vector3 = rc["vel"]
+        var target_pos: Vector3 = rc["pos"] + vel * age
+        var cur := car.global_transform
+        var k := 1.0 - exp(-delta * 14.0)
+        var new_pos := cur.origin.lerp(target_pos, k)
+        var new_rot := cur.basis.get_rotation_quaternion().slerp(rc["rot"], k)
+        var rid := car.get_rid()
+        PhysicsServer3D.body_set_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM, Transform3D(Basis(new_rot), new_pos))
+        PhysicsServer3D.body_set_state(rid, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, vel)
+        PhysicsServer3D.body_set_state(rid, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
+        car.steering = float(rc["steer"])
+        car.ai_throttle = clampf(vel.length() / maxf(car.max_speed * 0.6, 1.0), 0.0, 1.0)
+
+
+func _leave_online(to_menu: bool) -> void:
+    NetManager.send_msg({"t": "end"})
+    if to_menu:
+        NetManager.leave_room()
+    if NetManager.message.is_connected(_on_net_message):
+        NetManager.message.disconnect(_on_net_message)
+        NetManager.closed.disconnect(_on_net_closed)
+    get_tree().change_scene_to_file("res://scenes/main_menu.tscn" if to_menu else "res://scenes/online.tscn")

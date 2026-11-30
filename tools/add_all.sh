@@ -20,10 +20,10 @@ guess() {
     *rebel*) echo audi_f1_rebel;;
     *f1*audi*|*audi*f1*) echo audi_f1_2026;;
     *r8*lms*evo*) echo audi_r8_lms_evo;;
-    *r8*lms*|*gt3*) echo audi_r8_lms_gt3;;
+    *r8*lms*) echo audi_r8_lms_gt3;;
     *r8*v10*|*r8*fsi*|*r8*quattro*) echo audi_r8_v10;;
     *r8*) echo audi_r8;;
-    *a8*) echo audi_a8;;
+    *audi*a8*) echo audi_a8;;
     *auburn*) echo auburn_851;;
     *challenger*|*dodge*|*mustang*|*camaro*|*charger*|*muscle*|*corvette*) echo muscle_car;;
     *mclaren*|*senna*|*720*|*765*|*speedtail*) echo racing_supercar;;
