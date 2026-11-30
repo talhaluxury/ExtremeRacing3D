@@ -1,6 +1,9 @@
 // EXTREME RACING 3D - online server.
 // Rooms with a 4-letter code, a lobby, and a relay for car states.
 // Every player drives their own car; the server only passes states around.
+console.log("starting... node " + process.version + " PORT=" + process.env.PORT);
+process.on("uncaughtException", (e) => console.log("UNCAUGHT", e));
+process.on("unhandledRejection", (e) => console.log("UNHANDLED", e));
 const http = require("http");
 const crypto = require("crypto");
 const { WebSocketServer } = require("ws");
@@ -294,4 +297,5 @@ setInterval(() => {
   }
 }, 20000);
 
-server.listen(PORT, () => console.log("Extreme Racing server on port " + PORT));
+server.on("error", (e) => console.log("LISTEN ERROR", e));
+server.listen(Number(PORT), "0.0.0.0", () => console.log("Extreme Racing server on port " + PORT));

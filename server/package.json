@@ -4,6 +4,6 @@
   "description": "Room + relay server for EXTREME RACING 3D online races",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
+  "engines": { "node": "20.x" },
   "dependencies": { "ws": "^8.18.0" }
 }
