@@ -41,7 +41,7 @@ const WHEELS = [
     {"name": "Bronze", "color": Color(0.6, 0.35, 0.15)},
 ]
 
-const CARS = [
+const ALL_CARS = [
     {
         "id": "sports_coupe", "name": "Sports Coupe", "price": 0,
         "glb": "res://assets/cars/sports_coupe.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
@@ -114,7 +114,146 @@ const CARS = [
         "length": 4.6, "width": 2.02, "spoiler": true,
         "shape": {"cab_len": 0.26, "cab_h": 0.28, "cab_z": 0.14, "intakes": true, "fins": true, "fend_f": 0.10, "fend_r": 0.30, "wing": 2},
     },
+    {
+        "id": "jaguar_xj13", "name": "Jaguar XJ13", "price": 3000, "optional": true,
+        "glb": "res://assets/cars/jaguar_xj13.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.05, 0.35, 0.15),
+        "mass": 1100.0, "accel": 9.5, "max_speed": 66.0, "grip": 24.0, "brake": 22.0,
+        "length": 4.3, "width": 1.8, "spoiler": false,
+        "shape": {"cab_len": 0.44, "cab_h": 0.38, "cab_z": 0.10, "fend_f": 0.24, "fend_r": 0.20},
+    },
+    {
+        "id": "mercedes_benz", "name": "Mercedes-Benz", "price": 3500, "optional": true,
+        "glb": "res://assets/cars/mercedes_benz.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.7, 0.7, 0.72),
+        "mass": 1500.0, "accel": 10.0, "max_speed": 70.0, "grip": 25.0, "brake": 23.0,
+        "length": 4.7, "width": 1.9, "spoiler": false,
+        "shape": {"cab_len": 0.54, "cab_h": 0.44, "cab_z": 0.05, "cab_w": 0.86},
+    },
+    {
+        "id": "jeep_wrangler", "name": "Jeep Wrangler", "price": 2000, "optional": true,
+        "glb": "res://assets/cars/jeep_wrangler.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.2, 0.45, 0.2),
+        "mass": 1900.0, "accel": 9.0, "max_speed": 58.0, "grip": 26.0, "brake": 22.0,
+        "length": 4.3, "width": 1.9, "spoiler": false,
+        "shape": {"cab_len": 0.34, "cab_h": 0.42, "cab_z": 0.12, "scoop": true, "fend_f": 0.26, "fend_r": 0.22},
+    },
+    {
+        "id": "audi_r8", "name": "Audi R8", "price": 9000, "optional": true,
+        "glb": "res://assets/cars/audi_r8.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.75, 0.05, 0.05),
+        "mass": 1450.0, "accel": 12.0, "max_speed": 80.0, "grip": 29.0, "brake": 27.0,
+        "length": 4.45, "width": 1.95, "spoiler": true,
+        "shape": {"cab_len": 0.30, "cab_h": 0.32, "cab_z": 0.10, "intakes": true, "fend_f": 0.14, "fend_r": 0.28, "wing": 1},
+    },
+    {
+        "id": "audi_r8_v10", "name": "Audi R8 V10", "price": 9500, "optional": true,
+        "glb": "res://assets/cars/audi_r8_v10.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.1, 0.1, 0.12),
+        "mass": 1500.0, "accel": 12.0, "max_speed": 81.0, "grip": 29.0, "brake": 27.0,
+        "length": 4.45, "width": 1.95, "spoiler": true,
+        "shape": {"cab_len": 0.30, "cab_h": 0.32, "cab_z": 0.10, "intakes": true, "fend_f": 0.14, "fend_r": 0.28, "wing": 1},
+    },
+    {
+        "id": "audi_r8_lms_gt3", "name": "Audi R8 LMS GT3", "price": 14000, "optional": true,
+        "glb": "res://assets/cars/audi_r8_lms_gt3.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.9, 0.9, 0.92),
+        "mass": 1250.0, "accel": 13.0, "max_speed": 86.0, "grip": 32.0, "brake": 30.0,
+        "length": 4.6, "width": 2.0, "spoiler": true,
+        "shape": {"cab_len": 0.28, "cab_h": 0.30, "cab_z": 0.12, "intakes": true, "fend_f": 0.12, "fend_r": 0.28, "wing": 2},
+    },
+    {
+        "id": "audi_r8_lms_evo", "name": "Audi R8 LMS Evo", "price": 15000, "optional": true,
+        "glb": "res://assets/cars/audi_r8_lms_evo.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.85, 0.1, 0.1),
+        "mass": 1250.0, "accel": 13.2, "max_speed": 87.0, "grip": 32.5, "brake": 30.0,
+        "length": 4.6, "width": 2.0, "spoiler": true,
+        "shape": {"cab_len": 0.28, "cab_h": 0.30, "cab_z": 0.12, "intakes": true, "fend_f": 0.12, "fend_r": 0.28, "wing": 2},
+    },
+    {
+        "id": "audi_a8", "name": "Audi A8", "price": 3500, "optional": true,
+        "glb": "res://assets/cars/audi_a8.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.15, 0.15, 0.18),
+        "mass": 1900.0, "accel": 9.5, "max_speed": 66.0, "grip": 24.0, "brake": 23.0,
+        "length": 5.1, "width": 1.95, "spoiler": false,
+        "shape": {"cab_len": 0.54, "cab_h": 0.44, "cab_z": 0.05, "cab_w": 0.86},
+    },
+    {
+        "id": "mclaren_p1", "name": "McLaren P1", "price": 20000, "optional": true,
+        "glb": "res://assets/cars/mclaren_p1.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.95, 0.4, 0.02),
+        "mass": 1400.0, "accel": 14.5, "max_speed": 92.0, "grip": 33.0, "brake": 31.0,
+        "length": 4.6, "width": 2.0, "spoiler": true,
+        "shape": {"cab_len": 0.26, "cab_h": 0.28, "cab_z": 0.14, "intakes": true, "fins": true, "fend_f": 0.10, "fend_r": 0.30, "wing": 2},
+    },
+    {
+        "id": "bugatti_tourbillon", "name": "Bugatti Tourbillon", "price": 24000, "optional": true,
+        "glb": "res://assets/cars/bugatti_tourbillon.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.05, 0.12, 0.45),
+        "mass": 1500.0, "accel": 15.0, "max_speed": 96.0, "grip": 34.0, "brake": 32.0,
+        "length": 4.75, "width": 2.0, "spoiler": true,
+        "shape": {"cab_len": 0.26, "cab_h": 0.28, "cab_z": 0.14, "intakes": true, "fins": true, "fend_f": 0.10, "fend_r": 0.30, "wing": 2},
+    },
+    {
+        "id": "nilu_27", "name": "Nilu 27 Concept", "price": 16000, "optional": true,
+        "glb": "res://assets/cars/nilu_27.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.85, 0.85, 0.9),
+        "mass": 1250.0, "accel": 13.5, "max_speed": 88.0, "grip": 32.0, "brake": 30.0,
+        "length": 4.5, "width": 2.0, "spoiler": true,
+        "shape": {"cab_len": 0.28, "cab_h": 0.30, "cab_z": 0.12, "intakes": true, "fend_f": 0.12, "fend_r": 0.28, "wing": 2},
+    },
+    {
+        "id": "audi_f1_rebel", "name": "Audi F1 Rebel", "price": 22000, "optional": true,
+        "glb": "res://assets/cars/audi_f1_rebel.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.8, 0.05, 0.05),
+        "mass": 800.0, "accel": 15.0, "max_speed": 98.0, "grip": 38.0, "brake": 34.0,
+        "length": 5.0, "width": 2.0, "spoiler": true,
+        "shape": {"cab_len": 0.28, "cab_h": 0.30, "cab_z": 0.12, "intakes": true, "fend_f": 0.12, "fend_r": 0.28, "wing": 2},
+    },
+    {
+        "id": "audi_f1_2026", "name": "Audi F1 2026", "price": 23000, "optional": true,
+        "glb": "res://assets/cars/audi_f1_2026.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.85, 0.85, 0.88),
+        "mass": 800.0, "accel": 15.2, "max_speed": 99.0, "grip": 38.0, "brake": 34.0,
+        "length": 5.0, "width": 2.0, "spoiler": true,
+        "shape": {"cab_len": 0.28, "cab_h": 0.30, "cab_z": 0.12, "intakes": true, "fend_f": 0.12, "fend_r": 0.28, "wing": 2},
+    },
+    {
+        "id": "auburn_851", "name": "Auburn 851 Speedster", "price": 2500, "optional": true,
+        "glb": "res://assets/cars/auburn_851.glb", "glb_scale": 1.0, "glb_rotation_y": 0.0,
+        "glb_offset": Vector3(0, 0, 0), "glb_has_wheels": "auto",
+        "color": Color(0.6, 0.1, 0.1),
+        "mass": 1500.0, "accel": 8.5, "max_speed": 60.0, "grip": 22.0, "brake": 20.0,
+        "length": 4.8, "width": 1.85, "spoiler": false,
+        "shape": {"cab_len": 0.44, "cab_h": 0.38, "cab_z": 0.10, "fend_f": 0.24, "fend_r": 0.20},
+    },
 ]
+
+
+## The cars in the game: the 8 built-in ones, plus every "optional" car whose
+## model file exists in assets/cars (so a car only appears once you added its model).
+static var CARS: Array = _available_cars()
+
+
+static func _available_cars() -> Array:
+    var out: Array = []
+    for d: Dictionary in ALL_CARS:
+        if not bool(d.get("optional", false)) or model_path(d) != "":
+            out.append(d)
+    return out
 
 
 ## Model file for a car: its "glb" path, else assets/cars/<id>/scene.gltf (zipped
