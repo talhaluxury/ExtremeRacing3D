@@ -1,15 +1,12 @@
 // EXTREME RACING 3D - online server.
 // Rooms with a 4-letter code, a lobby, and a relay for car states.
 // Every player drives their own car; the server only passes states around.
-console.log("starting... node " + process.version + " PORT=" + process.env.PORT);
-process.on("uncaughtException", (e) => console.log("UNCAUGHT", e));
-process.on("unhandledRejection", (e) => console.log("UNHANDLED", e));
 const http = require("http");
 const crypto = require("crypto");
 const { WebSocketServer } = require("ws");
 
 const PORT = process.env.PORT || 8080;
-const MAX_PLAYERS = 8;
+const MAX_PLAYERS = parseInt(process.env.MAX_PLAYERS) || 8;
 const LOAD_TIMEOUT_MS = 45000;
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -209,6 +206,7 @@ wss.on("connection", (ws) => {
   ws.on("message", (data) => {
     let m;
     try { m = JSON.parse(data.toString()); } catch (e) { return; }
+    if (!m || typeof m !== "object") return;   // JSON "null" / numbers used to crash the server
     const room = p.room;
     if ((m.t === "create" || m.t === "join") && CLIENT_ID && !p.user) {
       return send(ws, { t: "err", msg: "SIGN IN WITH GOOGLE FIRST" });
@@ -297,5 +295,4 @@ setInterval(() => {
   }
 }, 20000);
 
-server.on("error", (e) => console.log("LISTEN ERROR", e));
-server.listen(Number(PORT), "0.0.0.0", () => console.log("Extreme Racing server on port " + PORT));
+server.listen(PORT, () => console.log("Extreme Racing server on port " + PORT));

@@ -13,6 +13,9 @@ name: Android Build
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "racing-server/**"
+      - ".github/workflows/server-build.yml"
   workflow_dispatch:
     inputs:
       build_aab:

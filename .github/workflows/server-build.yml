@@ -1,0 +1,59 @@
+# Builds the TALHA RACING SERVER Android app (folder racing-server/) into its own APK.
+# Separate from the game build (android-build.yml) so the two APKs stay independent.
+# STATUS: written but NOT yet run. If a step fails, open its log in the Actions tab
+# and send it to Claude. Unit tests run first; their report is uploaded either way.
+name: Racing Server Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "racing-server/**"
+      - ".github/workflows/server-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: racing-server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Unit tests + debug APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon --stacktrace testDebugUnitTest assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TalhaRacingServer-debug-apk
+          path: racing-server/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-test-report
+          path: racing-server/app/build/reports/tests/
+          if-no-files-found: ignore
