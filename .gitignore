@@ -5,3 +5,4 @@ android/.build_version
 *.jks
 *.keystore
 !android/extremeracing-debug.keystore
+!racing-server/app/debug.keystore

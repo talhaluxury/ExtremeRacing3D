@@ -37,6 +37,10 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Use the fixed debug keystore (same signature on every build)
+        # .gitignore blocks *.keystore, so take the one the game already tracks.
+        run: cp ../android/extremeracing-debug.keystore app/debug.keystore
+
       - name: Unit tests + debug APK
         env:
           VERSION_CODE: ${{ github.run_number }}
